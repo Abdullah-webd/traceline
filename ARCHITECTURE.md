@@ -1,6 +1,6 @@
 # Traceline: architecture
 
-> Status: Draft v1 · awaiting approval · 2026-12-10
+> Status: v1 · approved 2026-12-10
 > Codegeist 2026 · category: **Apps for Software Teams** · research: [docs/research.md](docs/research.md)
 
 ## 1. Overview
@@ -466,11 +466,11 @@ Each milestone ships and gets pushed on its own.
 - **A2A / agentConnector is new** and its behavior may change. Pinned to A2A 1.0; conformance tests.
 - **LLM accuracy.** Deterministic scoring as the backbone, plus evals and the verifier.
 
-**Open questions for you:**
-1. Name: keep **Traceline**?
-2. Primary bonus to aim for (if only one can be won): Agents (recommended), MCP or TWG?
-3. Hosting: Railway OK? (Railway needs connector sign-in for me to deploy; otherwise you deploy.)
-4. Do you have an Atlassian dev site and Bitbucket workspace already, or should the seeding script create the demo world from scratch?
+**Resolved questions (2026-12-10):**
+1. Name stays **Traceline**.
+2. Bonus prizes are not a design driver. The goal is solving the on-call problem for real teams; bonuses follow from good design.
+3. Hosting: Railway (user's paid account).
+4. Environment: a real setup, not a seeded demo. Forge demo site (enterprise Jira + JSM + Confluence + Rovo) used as a real workspace with our own projects, plus a real Bitbucket Cloud workspace with real services and real PRs, linked to the site.
 
 ## 17. Decisions log
 
@@ -483,3 +483,5 @@ Each milestone ships and gets pushed on its own.
 | 5 | 2026-12-10 | Deterministic suspicion score + LLM explanation, confidence bands | Judges value real, inspectable logic; avoids fake percentages | LLM-only ranking |
 | 6 | 2026-12-10 | No write tools for LLMs; all writes need a human click | Safety against prompt injection; matches Resolve-style trust building | Autonomous remediation |
 | 7 | 2026-12-10 | Postgres + pg-boss on Railway | One durable store for tasks, jobs, evidence and audit | Redis/BullMQ, Forge storage |
+| 8 | 2026-12-10 | Forge demo site (`forge site provision`) as the working site | Includes Rovo; the free developer site reportedly lacks Rovo chat and agents | Free developer site (no Rovo), paid Standard trial |
+| 9 | 2026-12-10 | Problem first, not bonus-driven | User direction: build something that really solves on-call pain | Optimizing the feature list for bonus categories |
