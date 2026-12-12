@@ -22,6 +22,13 @@
       "when": 1797105983181,
       "tag": "0002_installers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797117179846,
+      "tag": "0003_chat_subject",
+      "breakpoints": true
     }
   ]
 }

@@ -220,6 +220,8 @@ export const a2aTask = pgTable(
     investigationId: uuid("investigation_id").references(() => investigation.id, {
       onDelete: "set null",
     }),
+    /** The finished investigation a question is about. investigationId is only set when the task runs one. */
+    aboutId: uuid("about_id").references(() => investigation.id, { onDelete: "set null" }),
     state: text().notNull(),
     text: text().notNull(),
     messageId: uuid("message_id").notNull().defaultRandom(),

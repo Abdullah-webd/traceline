@@ -95,7 +95,7 @@ export async function handleMessage(caller: Caller, params: unknown): Promise<Ta
 
   // Read the ticket as the person asking, so nobody learns about a ticket they cannot open.
   const named = invocation?.issue?.id ?? said.match(KEY)?.[0];
-  const previous = history.find((h) => h.investigationId)?.investigationId;
+  const previous = history.map((h) => h.investigationId ?? h.aboutId).find(Boolean);
   const base = { tenantId: tenant.id, contextId, accountId };
   let issue: { id: string; key: string } | null = null;
   if (named) {

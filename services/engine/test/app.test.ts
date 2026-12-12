@@ -267,6 +267,22 @@ describe("A2A", () => {
     expect(next.result.task.status.state).toBe("TASK_STATE_WORKING");
   });
 
+  it("remembers the ticket across follow-up questions", async () => {
+    await rpc("SendMessage", assign());
+    await runQueued();
+    const first = await rpc("SendMessage", say("Why this change? OPS-1"));
+    const { contextId } = first.result.task;
+    await vi.waitFor(async () =>
+      expect((await rpc("GetTask", { id: first.result.task.id })).result.status.state).not.toBe("TASK_STATE_WORKING"),
+    );
+    const next = await rpc("SendMessage", say("What should I check first?", contextId));
+    expect(next.result.task.contextId).toBe(contextId);
+    expect(next.result.task.status.message.parts[0].text).toContain("OPS-1");
+    await vi.waitFor(async () =>
+      expect((await rpc("GetTask", { id: next.result.task.id })).result.status.state).not.toBe("TASK_STATE_WORKING"),
+    );
+  });
+
   it("keeps conversations and tickets private", async () => {
     const { result } = await rpc("SendMessage", assign());
     expect((await rpc("GetTask", { id: result.task.id }, "bob")).error.code).toBe(-32001);

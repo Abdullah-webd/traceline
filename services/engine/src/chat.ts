@@ -27,6 +27,7 @@ export async function startChat(input: ChatInput): Promise<Task> {
     tenantId: input.tenant.id,
     contextId: input.contextId,
     accountId: input.accountId,
+    aboutId: input.investigation.id,
     state: "TASK_STATE_WORKING",
     text: `Checking the evidence for ${input.investigation.issueKey}`,
   });

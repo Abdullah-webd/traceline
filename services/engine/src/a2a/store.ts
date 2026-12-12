@@ -21,6 +21,7 @@ export async function createTask(values: {
   contextId: string;
   accountId: string | null;
   investigationId?: string | null;
+  aboutId?: string | null;
   state: string;
   text: string;
 }): Promise<Task> {

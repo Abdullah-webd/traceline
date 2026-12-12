@@ -1,0 +1,2 @@
+ALTER TABLE "a2a_task" ADD COLUMN "about_id" uuid;--> statement-breakpoint
+ALTER TABLE "a2a_task" ADD CONSTRAINT "a2a_task_about_id_investigation_id_fk" FOREIGN KEY ("about_id") REFERENCES "public"."investigation"("id") ON DELETE set null ON UPDATE no action;

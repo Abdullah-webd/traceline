@@ -172,7 +172,10 @@ const tools: Record<string, (caller: Caller, input: Input) => Promise<unknown>> 
       status: action.status,
       effect,
       fields,
-      next: `Confirm it in the Traceline panel on ${issueUrl(caller.tenant, issue.key)}`,
+      next:
+        action.status === "done"
+          ? "These tickets are already linked."
+          : `Confirm it in the Traceline panel on ${issueUrl(caller.tenant, issue.key)}`,
     };
   },
 };
