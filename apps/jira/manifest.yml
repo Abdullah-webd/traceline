@@ -121,6 +121,23 @@ modules:
       endpoint: lifecycle
       interval: hour
 
+  jira:issuePanel:
+    - key: traceline-panel
+      title: Traceline
+      icon: resource:icons;agent.svg
+      resource: panel
+      resolver:
+        endpoint: screens
+
+  jira:adminPage:
+    - key: traceline-settings
+      title: Traceline
+      icon: resource:icons;agent.svg
+      resource: admin
+      useAsConfig: true
+      resolver:
+        endpoint: screens
+
   jira:entityProperty:
     - key: traceline-result
       entityType: issue
@@ -149,6 +166,11 @@ modules:
           enabled: true
         appUserToken:
           enabled: true
+    - key: screens
+      remote: engine
+      route:
+        path: /
+      auth: *both
     - key: mcp-investigate
       remote: engine
       route:
@@ -195,6 +217,11 @@ modules:
 resources:
   - key: icons
     path: resources/icons
+  # Built from apps/ui
+  - key: panel
+    path: static/panel
+  - key: admin
+    path: static/admin
 
 remotes:
   - key: engine
@@ -215,5 +242,9 @@ permissions:
     - read:page:confluence
     - write:page:confluence
     - read:space:confluence
+    # What Teamwork Graph links to a ticket, read as the person viewing it.
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
     - read:app-system-token
     - read:app-user-token

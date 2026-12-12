@@ -1,0 +1,29 @@
+.workspace {
+  display: grid;
+  gap: 32px;
+  max-width: 64ch;
+  padding: 8px 4px 32px;
+}
+.workspace section {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.workspace h2 {
+  font: var(--ds-font-heading-small, 653 16px / 20px var(--sans));
+}
+.row,
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.code output {
+  font: 500 20px / 28px var(--mono);
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--neutral);
+  user-select: all;
+}

@@ -26,6 +26,13 @@ modules:
     - key: on-uninstall
       endpoint: uninstall
 
+  bitbucket:workspaceSettingsMenuPage:
+    - key: traceline-workspace
+      title: Traceline
+      resource: workspace
+      resolver:
+        endpoint: screens
+
   endpoint:
     - key: repository-events
       remote: engine
@@ -34,6 +41,11 @@ modules:
       auth: &system
         appSystemToken:
           enabled: true
+    - key: screens
+      remote: engine
+      route:
+        path: /
+      auth: *system
     - key: lifecycle
       remote: engine
       route:
@@ -44,6 +56,11 @@ modules:
       route:
         path: /bitbucket/events/uninstall
       auth: *system
+
+resources:
+  # Built from apps/ui
+  - key: workspace
+    path: static/workspace
 
 remotes:
   - key: engine

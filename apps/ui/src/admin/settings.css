@@ -1,0 +1,222 @@
+.settings {
+  display: grid;
+  max-width: 960px;
+  padding: 8px 4px 96px;
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(200px, 5fr) 9fr;
+  gap: 16px 48px;
+  padding: 32px 0;
+}
+.group + .group {
+  border-top: 1px solid var(--line);
+}
+.group > div {
+  min-width: 0;
+}
+.group h2 {
+  font: var(--ds-font-heading-small, 653 16px / 20px var(--sans));
+  margin-bottom: 6px;
+}
+.fields,
+.nested {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.field,
+.connection {
+  display: grid;
+  gap: 6px;
+}
+.connection {
+  gap: 12px;
+}
+.field label,
+legend {
+  font-weight: 500;
+}
+legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.row input[type="number"] {
+  width: 96px;
+}
+.row input[type="text"] {
+  width: 200px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+.row input::placeholder {
+  font-family: var(--mono);
+}
+.how {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  list-style: decimal;
+  color: var(--subtle);
+}
+
+.picker {
+  position: relative;
+}
+.picker-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 40px;
+  padding: 5px;
+  cursor: text;
+  border: 1px solid var(--ds-border-input, #8c8f97);
+  border-radius: 4px;
+  background: var(--ds-background-input, #fff);
+}
+.picker-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+.picker-box input {
+  flex: 1;
+  min-width: 140px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.picker-box input::placeholder {
+  color: var(--faint);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px 4px 8px;
+  border-radius: 4px;
+  background: var(--neutral);
+}
+.chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--subtle);
+  cursor: pointer;
+}
+.chip button:hover {
+  background: var(--neutral-hover);
+}
+.menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px 0;
+  border-radius: 6px;
+  background: var(--ds-surface-overlay, #fff);
+  box-shadow: var(--ds-shadow-overlay, 0 8px 12px #1e1f2126, 0 0 1px #1e1f214f);
+}
+.menu [role="option"],
+.menu p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.menu [aria-selected="true"] {
+  background: var(--neutral);
+}
+
+.toggle {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.toggle > button {
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  background: var(--ds-background-neutral-bold, #505258);
+  transition: background-color 200ms var(--out);
+}
+.toggle > button[aria-checked="true"] {
+  background: var(--ds-background-success-bold, #5b7f24);
+}
+.toggle > button span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--on-brand);
+}
+.services {
+  display: grid;
+  gap: 8px;
+}
+.services label {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.activity {
+  display: grid;
+  gap: 8px;
+}
+.activity li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.activity time {
+  flex: none;
+}
+
+.save {
+  position: fixed;
+  z-index: 10;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 8px;
+  background: var(--ds-surface-overlay, #fff);
+  box-shadow: var(--ds-shadow-overlay, 0 8px 12px #1e1f2126, 0 0 1px #1e1f214f);
+}
+.save > span {
+  margin-right: 24px;
+}
+.save .failed {
+  color: var(--ds-text-danger, #ae2e24);
+}
+@media (max-width: 680px) {
+  .group {
+    grid-template-columns: 1fr;
+  }
+}

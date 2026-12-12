@@ -8,6 +8,7 @@
   "workspaces": [
     "packages/*",
     "services/*",
+    "apps/ui",
     "evals"
   ],
   "scripts": {
@@ -15,7 +16,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "e2e": "MODE=preview npm run build -w @traceline/ui && playwright test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

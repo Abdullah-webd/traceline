@@ -11,3 +11,6 @@ coverage/
 .DS_Store
 evals/.results/
 evals/seeder/src/world.json
+apps/*/static/
+test-results/
+playwright-report/

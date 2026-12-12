@@ -1,0 +1,383 @@
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: 4px 4px 12px;
+}
+.stage,
+.report {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+.report > section,
+.report > div > section,
+.verdict,
+.details {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 60ch;
+}
+
+.verdict {
+  gap: 10px;
+  max-width: 72ch;
+}
+.confidence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--subtle);
+  font-weight: 500;
+}
+.meter {
+  display: inline-flex;
+  gap: 3px;
+}
+.meter i {
+  width: 14px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--neutral-hover);
+}
+.meter .on {
+  background: var(--trace);
+}
+.suspect {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--trace-soft);
+  overflow-wrap: anywhere;
+}
+.suspect a {
+  font-weight: 500;
+}
+
+/* Progress and the trace share one drawing: knots on a line. */
+.running {
+  display: grid;
+  gap: 16px;
+}
+.running header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.running header .button {
+  margin-left: auto;
+}
+.steps li {
+  position: relative;
+  padding: 0 0 14px 24px;
+  color: var(--subtle);
+}
+.steps li::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: -10px;
+  width: 2px;
+  background: var(--line);
+}
+.steps li:last-child::before {
+  display: none;
+}
+.steps .current {
+  color: var(--text);
+}
+.knot {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--faint);
+  background: var(--surface);
+  z-index: 1;
+}
+.steps .current .knot {
+  border-color: var(--trace);
+  border-right-color: transparent;
+  animation: turn 900ms linear infinite;
+}
+
+.trace ol {
+  display: grid;
+}
+.trace li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 12px;
+  padding: 0 0 16px 26px;
+}
+.trace li:last-child {
+  padding-bottom: 0;
+}
+.trace time {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.trace .label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trace .line {
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--line);
+  transform-origin: top;
+}
+.trace .line.hot {
+  left: 4px;
+  width: 4px;
+  background: var(--trace);
+}
+.trace .culprit .knot {
+  background: var(--trace);
+  border-color: var(--trace);
+}
+.trace .culprit .label > a {
+  font-weight: 600;
+}
+.trace .incident .knot {
+  border-color: var(--trace);
+  border-width: 4px;
+}
+.trace .incident .label {
+  font-weight: 600;
+}
+.trace .gap {
+  color: var(--ds-text-accent-orange, #9e4c00);
+}
+
+.actions ul {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.action + .action {
+  border-top: 1px solid var(--line);
+}
+.action {
+  transition: background-color 200ms var(--out);
+}
+.action.open {
+  background: var(--sunken);
+}
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.action-row > div {
+  min-width: 0;
+}
+.action-row .button,
+.tick {
+  flex: none;
+}
+.action-label {
+  font-weight: 500;
+}
+.action .failed {
+  color: var(--ds-text-danger, #ae2e24);
+}
+.tick {
+  color: var(--ds-icon-success, #6a9a23);
+}
+.confirm {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+  justify-items: start;
+}
+.confirm > * {
+  max-width: 100%;
+}
+.confirm .skeleton,
+.confirm label,
+.confirm .diff,
+.confirm .notice {
+  width: 100%;
+}
+.confirm label {
+  display: grid;
+  gap: 4px;
+}
+.confirm dl,
+.sources {
+  display: grid;
+  gap: 4px;
+}
+.confirm dl div,
+.sources div {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 12px;
+}
+dt {
+  color: var(--faint);
+}
+dd {
+  overflow-wrap: anywhere;
+}
+
+pre {
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--sunken);
+  font: 400 12px / 18px var(--mono);
+}
+pre code {
+  background: none;
+  padding: 0;
+  font: inherit;
+}
+figure {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+figcaption {
+  color: var(--faint);
+  font: 400 12px / 16px var(--mono);
+  overflow-wrap: anywhere;
+}
+figure pre {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+}
+.diff {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  padding: 8px 0;
+  background: var(--surface);
+}
+.diff span {
+  display: block;
+  min-width: max-content;
+  padding: 0 12px;
+}
+.diff .add {
+  background: var(--ds-background-accent-green-subtlest, #dcfff1);
+}
+.diff .del {
+  background: var(--ds-background-accent-red-subtlest, #ffeceb);
+}
+.diff .file {
+  font-weight: 600;
+  padding-top: 6px;
+}
+
+.claims {
+  display: grid;
+  gap: 8px;
+  max-width: 72ch;
+}
+.claims li {
+  padding-left: 16px;
+  text-indent: -16px;
+}
+.details h3 {
+  margin-top: 8px;
+}
+.claims li::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--trace);
+}
+.cites {
+  display: inline;
+  text-indent: 0;
+}
+.cites span {
+  display: inline-block;
+  margin: 0 4px 0 0;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--neutral);
+  font: 400 12px / 18px var(--sans);
+  text-indent: 0;
+}
+.known {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--ds-background-success, #efffd6);
+}
+.tickets {
+  display: grid;
+  gap: 4px;
+}
+.tickets li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.tickets .faint {
+  flex: none;
+}
+.others,
+.evidence {
+  display: grid;
+  gap: 20px;
+}
+.others > li {
+  display: grid;
+  gap: 8px;
+}
+.looked,
+.evidence li {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.looked {
+  gap: 16px;
+}
+.report > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.report > footer .button {
+  flex: none;
+}
+
+@media (max-width: 460px) {
+  .trace li,
+  .confirm dl div,
+  .sources div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .action-row {
+    align-items: flex-start;
+  }
+}

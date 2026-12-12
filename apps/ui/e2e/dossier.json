@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "issueKey": "OPS-1",
+  "service": "payments-api",
+  "summary": "PR #102 is the leading suspect: it removed the refresh-and-retry path in `chargeCard`, so an expired saved-card token now causes a decline instead of being refreshed. PR #101 likely increased exposure by letting cached tokens outlive their stated provider lifetime. Check whether PR #102 is running in production and what token cache TTL is active.",
+  "impact": "About one in three card payments was reported declined starting at 13:50 UTC; two support tickets describe saved-card failures, while new cards reportedly still work.",
+  "t0": "2026-12-08T13:50:00.000Z",
+  "hypotheses": [
+    {
+      "rank": 1,
+      "title": "PR #102 removed recovery for expired card tokens",
+      "mechanism": "`chargeCard` now sends the cached token to the provider once and lets `CARD_TOKEN_EXPIRED` propagate. Before PR #102, it caught that error, refreshed the token, and retried with the same order idempotency key.",
+      "confidence": "high",
+      "reasons": [
+        {
+          "text": "The diff removes the handler for the exact error reported from `chargeCard`. That direct match is why PR #102 ranks first: it explains how an expired token became a customer-visible decline.",
+          "evidenceIds": ["chg-1", "tkt-1"]
+        },
+        {
+          "text": "The reported split between working new cards and failing saved cards fits a regression that only surfaces when a cached token has expired.",
+          "evidenceIds": ["chg-1", "tkt-1", "sig-1", "sig-2"]
+        }
+      ],
+      "counterEvidence": [
+        {
+          "text": "The evidence does not confirm that PR #102 was running in production at 13:50 UTC. If the affected instances still had the refresh-and-retry handler, this removal cannot explain the onset.",
+          "evidenceIds": ["chg-1", "tkt-1"]
+        }
+      ],
+      "codeReferences": [
+        {
+          "path": "src/charge.ts",
+          "snippet": "if (error instanceof PaymentError && error.code === \"CARD_TOKEN_EXPIRED\") {",
+          "why": "This removed condition caught the exact provider error seen in the incident."
+        },
+        {
+          "path": "src/charge.ts",
+          "snippet": "const fresh = await refreshCardToken(cardId);",
+          "why": "This removed call fetched a fresh token before retrying the charge."
+        },
+        {
+          "path": "src/charge.ts",
+          "snippet": "return provider.charge({ orderId, token, amountCents, currency, idempotencyKey: orderId });",
+          "why": "The remaining charge call uses the cached token without an expired-token retry."
+        }
+      ],
+      "suspect": {
+        "changeId": "pay-simplify-charge",
+        "repo": "payments-api",
+        "prId": 102,
+        "title": "Simplify chargeCard",
+        "authorName": "Daniel Osei",
+        "authorAccountId": null,
+        "mergedAt": "2026-12-08T11:20:00.000Z",
+        "url": "https://bitbucket.example/payments-api/102",
+        "score": 0.8042621875401651,
+        "features": {
+          "timeProximity": 0.8052451659746271,
+          "serviceMatch": 1,
+          "signatureOverlap": 0.9384882922619097,
+          "diffRisk": 0.45,
+          "priorIncidentMatch": 0.6666666666666666,
+          "deployed": 0.5
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "title": "PR #101 let cached tokens outlive their provider lifetime",
+      "mechanism": "PR #101 raised the default cache TTL from 840 to 3600 seconds, while the old configuration documented a 900-second provider token lifetime. If that default is active, saved-card tokens can remain cached for 45 minutes after they expire.",
+      "confidence": "medium",
+      "reasons": [
+        {
+          "text": "The TTL change explains why saved cards can reach the provider with expired tokens while new cards still work.",
+          "evidenceIds": ["chg-3", "tkt-1", "sig-1", "sig-2"]
+        },
+        {
+          "text": "The March incident traced the same error to cached tokens outliving their provider lifetime.",
+          "evidenceIds": ["kb-1", "chg-3"]
+        }
+      ],
+      "counterEvidence": [
+        {
+          "text": "The diff shows a default, not the effective production TTL. The failing requests also have no recorded token ages in the supplied evidence, so it is not confirmed that they used tokens retained by the longer TTL.",
+          "evidenceIds": ["chg-3", "tkt-1"]
+        },
+        {
+          "text": "The longer TTL explains more expired-token responses, but if the old refresh-and-retry handler was still active and succeeded, those responses would not by themselves cause customer-visible declines.",
+          "evidenceIds": ["chg-3", "chg-1"]
+        }
+      ],
+      "codeReferences": [
+        {
+          "path": "config/default.yaml",
+          "snippet": "cacheTtlSeconds: 3600",
+          "why": "The new default keeps tokens cached well past their documented provider lifetime."
+        }
+      ],
+      "suspect": {
+        "changeId": "pay-token-ttl",
+        "repo": "payments-api",
+        "prId": 101,
+        "title": "Raise card token cache TTL to cut provider calls",
+        "authorName": "Daniel Osei",
+        "authorAccountId": null,
+        "mergedAt": "2026-12-08T09:20:00.000Z",
+        "url": "https://bitbucket.example/payments-api/101",
+        "score": 0.532052161697658,
+        "features": {
+          "timeProximity": 0.6771277734684463,
+          "serviceMatch": 1,
+          "signatureOverlap": 0.1111111111111111,
+          "diffRisk": 0.75,
+          "priorIncidentMatch": 0.382932736706354,
+          "deployed": 0.5
+        }
+      }
+    }
+  ],
+  "knownFix": {
+    "text": "Check the effective `cacheTtlSeconds`. If it was raised, restore it to 840 seconds, then flush the card-token keys. The same fix restored payments within two minutes in the March incident.",
+    "evidenceIds": ["kb-1", "kb-2"]
+  },
+  "affectedCustomers": {
+    "count": 2,
+    "issueKeys": ["SUP-1", "SUP-2"]
+  },
+  "timeline": [
+    {
+      "at": "2026-12-08T00:09:07.918Z",
+      "kind": "change",
+      "label": "PR #126 in auth-gateway: Clean up CORS origins",
+      "evidenceId": "chg-5",
+      "suspect": false
+    },
+    {
+      "at": "2026-12-08T09:20:00.000Z",
+      "kind": "change",
+      "label": "PR #101 in payments-api: Raise card token cache TTL to cut provider calls",
+      "evidenceId": "chg-3",
+      "suspect": true
+    },
+    {
+      "at": "2026-12-08T11:20:00.000Z",
+      "kind": "change",
+      "label": "PR #102 in payments-api: Simplify chargeCard",
+      "evidenceId": "chg-1",
+      "suspect": true
+    },
+    {
+      "at": "2026-12-08T13:32:00.000Z",
+      "kind": "change",
+      "label": "PR #106 in payments-api: Log the provider error code",
+      "evidenceId": "chg-2",
+      "suspect": false
+    },
+    {
+      "at": "2026-12-08T13:50:00.000Z",
+      "kind": "incident",
+      "label": "First sign of the problem",
+      "evidenceId": null,
+      "suspect": false
+    },
+    {
+      "at": "2026-12-08T14:25:00.000Z",
+      "kind": "signal",
+      "label": "SUP-1: My saved card is declined at checkout",
+      "evidenceId": "sig-1",
+      "suspect": false
+    },
+    {
+      "at": "2026-12-08T14:29:00.000Z",
+      "kind": "signal",
+      "label": "SUP-2: Cannot pay with the card on my account, it worked last week",
+      "evidenceId": "sig-2",
+      "suspect": false
+    },
+    {
+      "at": "2026-12-08T14:30:00.000Z",
+      "kind": "detection",
+      "label": "OPS-1 created",
+      "evidenceId": null,
+      "suspect": false
+    }
+  ],
+  "sources": [
+    {
+      "source": "knowledge",
+      "status": "ok",
+      "detail": "2 related pages"
+    },
+    {
+      "source": "signals",
+      "status": "ok",
+      "detail": "2 matching tickets"
+    },
+    {
+      "source": "changes",
+      "status": "ok",
+      "detail": "12 changes in the window, 4 diffs read"
+    },
+    {
+      "source": "ownership",
+      "status": "ok",
+      "detail": "Author: Daniel Osei"
+    }
+  ],
+  "notes": [],
+  "aiAvailable": true,
+  "generatedAt": "2026-12-12T20:02:27.615Z"
+}

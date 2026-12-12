@@ -7,6 +7,7 @@ npm run typecheck --silent
 npm run lint --silent
 npm test --silent
 npm run build --silent
+npm run e2e --silent
 set -a; [ -f .env ] && . ./.env; set +a
 # Never the real database or the real AI key: this process must not touch live data.
 export DATABASE_URL="${TEST_DATABASE_URL:-postgres://traceline@localhost:5544/traceline_test}"
