@@ -55,12 +55,12 @@ async function contents(bb: BitbucketClient, repo: string, commit: string, base:
   };
 }
 
-const has = async (workspaceId: string, repo: string, commit: string) =>
+const has = async (workspaceId: string, repo: string, commit: string, kind?: "pr") =>
   (
     await db()
       .select({ id: c.id })
       .from(c)
-      .where(and(eq(c.workspaceId, workspaceId), eq(c.repo, repo), eq(c.commit, commit)))
+      .where(and(eq(c.workspaceId, workspaceId), eq(c.repo, repo), eq(c.commit, commit), kind && eq(c.kind, kind)))
   ).length > 0;
 
 export async function ingestPullRequest(
@@ -74,7 +74,7 @@ export async function ingestPullRequest(
   const main = (await bb.repo(repo)).mainbranch?.name;
   if (pr.state !== "MERGED" || !pr.merge_commit || pr.destination.branch.name !== main) return;
   const [merge, commits] = await Promise.all([bb.commit(repo, pr.merge_commit.hash), bb.prCommits(repo, prId)]);
-  if (await has(workspaceId, repo, merge.hash)) return;
+  if (await has(workspaceId, repo, merge.hash, "pr")) return;
   const base = baseOf(merge, commits);
   // A bot-opened PR still has a human behind the code.
   const coder = commits.at(-1)?.author;
@@ -128,7 +128,8 @@ export async function ingestPush(
   const full = [...viaPr];
   for (const commit of line) {
     if (full.some((h) => commit.hash.startsWith(h)) || (await has(workspaceId, repo, commit.hash))) continue;
-    const base = commit.parents[0]?.hash ?? null;
+    const base = commit.parents[0]?.hash;
+    if (!base) continue; // The first commit of a repository creates it; nothing ran before to break.
     const [title = "", ...body] = commit.message.split("\n");
     await save({
       workspaceId,

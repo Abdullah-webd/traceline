@@ -1,0 +1,9 @@
+{
+  "name": "traceline-demo-seeder",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "dependencies": {
+    "@forge/api": "^8.6.0"
+  }
+}

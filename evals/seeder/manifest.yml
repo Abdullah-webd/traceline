@@ -1,0 +1,20 @@
+app:
+  id: ari:cloud:ecosystem::app/9a01a3dd-ac45-48b6-8824-49ec8be58328
+  runtime:
+    name: nodejs24.x
+modules:
+  webtrigger:
+    - key: seed
+      function: seed-function
+  function:
+    - key: seed-function
+      handler: index.seed
+permissions:
+  scopes:
+    - admin:repository:bitbucket
+    - read:repository:bitbucket
+    - write:repository:bitbucket
+    - read:pullrequest:bitbucket
+    - write:pullrequest:bitbucket
+    - read:project:bitbucket
+    - read:workspace:bitbucket

@@ -63,12 +63,13 @@ export class BitbucketClient {
 
   async #pages<T>(path: string, query: RequestOptions["query"], max: number): Promise<T[]> {
     const out: T[] = [];
+    let params: RequestOptions["query"] = { pagelen: Math.min(50, max), ...query };
     for (let page = 1; out.length < max && page <= 20; page++) {
-      const result = await this.#call<{ values: T[]; next?: string }>(path, {
-        query: { pagelen: Math.min(50, max), ...query, page },
-      });
+      const result: { values: T[]; next?: string } = await this.#call(path, { query: params });
       out.push(...result.values);
       if (!result.next) break;
+      // Some lists use opaque page tokens and refuse page=1, so only ever repeat what "next" says.
+      params = Object.fromEntries(new URL(result.next).searchParams);
     }
     return out.slice(0, max);
   }
