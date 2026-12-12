@@ -53,6 +53,8 @@ const Message = z.object({
 /** The structured part Jira adds to its first message. */
 const JiraInvocation = z.object({
   agentAccountId: z.string().optional(),
+  invocationType: z.string().optional(),
+  comment: z.object({ body: z.string().default("") }).nullish(),
   issue: z.object({ id: z.union([z.string(), z.number()]).transform(String), key: z.string().optional() }).optional(),
 });
 
@@ -122,8 +124,9 @@ export async function handleMessage(caller: Caller, params: unknown): Promise<Ta
 
   const done = await latest(tenant.id, issue.id, true);
   // An assignment or a direct request runs; anything else about an investigated ticket is a question.
-  const isQuestion = !invocation?.issue && done && !WANTS_RUN.test(said);
-  if (isQuestion) return startChat({ tenant, accountId, contextId, question: said, investigation: done });
+  const question = invocation?.issue ? (invocation.comment?.body.trim().slice(0, 8_000) ?? "") : said;
+  if (done && question && !WANTS_RUN.test(question))
+    return startChat({ tenant, accountId, contextId, question, investigation: done });
   try {
     const { investigation, joined } = await start({
       tenant,

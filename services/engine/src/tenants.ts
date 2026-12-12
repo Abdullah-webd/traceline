@@ -170,7 +170,12 @@ export async function checkAccess(
   };
   for (const [who, token] of Object.entries(tokens)) {
     if (!token) continue;
-    await probe(`jira.${who}`, () => new JiraClient(tenant.jiraApiBase, token).myself());
+    await probe(`jira.${who}`, async () => {
+      const { accountId } = await new JiraClient(tenant.jiraApiBase, token).myself();
+      // The app's own account is the agent people assign tickets to.
+      if (who === "system" && accountId !== tenant.agentAccountId)
+        await db().update(t).set({ agentAccountId: accountId }).where(eq(t.id, tenant.id));
+    });
     const { confluenceApiBase, siteUrl } = tenant;
     if (confluenceApiBase) {
       const wiki = new ConfluenceClient(confluenceApiBase, token, siteUrl);

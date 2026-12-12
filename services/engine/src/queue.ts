@@ -17,6 +17,7 @@ export interface Jobs {
   reconcile: { workspaceId: string };
   signal: { tenantId: string; issueId: string };
   "issue-created": { tenantId: string; issueId: string };
+  assigned: { tenantId: string; issueId: string; at: number };
   postmortem: { tenantId: string; issueId: string };
   sweep: Record<string, never>;
   housekeeping: Record<string, never>;
@@ -31,6 +32,7 @@ const OPTIONS: Record<JobName, { retryLimit: number; expireInSeconds: number; co
   reconcile: { retryLimit: 3, expireInSeconds: 900, concurrency: 1 },
   signal: { retryLimit: 3, expireInSeconds: 120, concurrency: 4 },
   "issue-created": { retryLimit: 5, expireInSeconds: 60, concurrency: 4 },
+  assigned: { retryLimit: 3, expireInSeconds: 60, concurrency: 2 },
   postmortem: { retryLimit: 2, expireInSeconds: 180, concurrency: 1 },
   sweep: { retryLimit: 0, expireInSeconds: 120, concurrency: 1 },
   housekeeping: { retryLimit: 1, expireInSeconds: 300, concurrency: 1 },

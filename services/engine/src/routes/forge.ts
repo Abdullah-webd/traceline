@@ -18,8 +18,13 @@ export const unwrap = (body: unknown): Record<string, unknown> => {
 const IssueEvent = z.object({
   eventType: z.string(),
   selfGenerated: z.boolean().optional(),
-  issue: z.object({ id: z.union([z.string(), z.number()]).transform(String) }),
-  changelog: z.object({ items: z.array(z.object({ field: z.string() })).default([]) }).nullish(),
+  issue: z.object({
+    id: z.union([z.string(), z.number()]).transform(String),
+    fields: z.object({ assignee: z.object({ accountId: z.string() }).nullish() }).nullish(),
+  }),
+  changelog: z
+    .object({ items: z.array(z.object({ field: z.string(), to: z.string().nullish() })).default([]) })
+    .nullish(),
 });
 
 /** Jira events. Verify, queue, answer: Forge allows five seconds. */
@@ -30,11 +35,20 @@ export const jiraEvents = new Hono<AppEnv>()
       log.warn({ issues: event.error.issues.map((i) => i.path.join(".")) }, "unexpected issue event shape");
       return c.body(null, 204);
     }
-    const tenantId = c.get("tenant").id;
+    const { id: tenantId, agentAccountId } = c.get("tenant");
     const issueId = event.data.issue.id;
     const job = { tenantId, issueId };
-    const fields = new Set((event.data.changelog?.items ?? []).map((i) => i.field.toLowerCase()));
-    if (event.data.eventType === "avi:jira:created:issue" || fields.has("priority"))
+    const items = event.data.changelog?.items ?? [];
+    const fields = new Set(items.map((i) => i.field.toLowerCase()));
+    const created = event.data.eventType === "avi:jira:created:issue";
+    const assignee = created
+      ? event.data.issue.fields?.assignee?.accountId
+      : items.find((i) => i.field.toLowerCase() === "assignee")?.to;
+    // Jira calls the agent when a person assigns it. Automation rules, bulk edits and the API
+    // only produce this event, so handle it too; the job joins a run the agent call started.
+    if (agentAccountId && assignee === agentAccountId)
+      await enqueue("assigned", { ...job, at: Date.now() }, { singletonKey: `${tenantId}:${issueId}`, startAfter: 5 });
+    if (created || fields.has("priority"))
       await enqueue("issue-created", job, { singletonKey: `${tenantId}:${issueId}` });
     if (fields.has("status") || fields.has("resolution"))
       await enqueue("postmortem", job, { singletonKey: `${tenantId}:${issueId}` });

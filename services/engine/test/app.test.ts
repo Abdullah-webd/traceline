@@ -407,6 +407,34 @@ describe("events", () => {
   });
 });
 
+describe("assignment by automation or API", () => {
+  it("queues a run when the ticket is given to Traceline, and only then", async () => {
+    await call("/jira/events/lifecycle", {});
+    await vi.waitFor(async () =>
+      expect((await db().select().from(schema.tenant))[0]?.agentAccountId).toBe("system-token"),
+    );
+    const update = (to: string) => ({
+      eventType: "avi:jira:updated:issue",
+      issue: { id: "10001" },
+      changelog: { items: [{ field: "assignee", to }] },
+    });
+    await call("/jira/events/issue", update("someone"));
+    expect(queued).toHaveLength(0);
+    await call("/jira/events/issue", update("system-token"));
+    expect(queued.map((q) => q.name)).toEqual(["assigned"]);
+    const { handleAssigned } = await import("../src/spikes.ts");
+    const { tenantId, issueId, at } = (queued[0] ?? { data: {} }).data as {
+      tenantId: string;
+      issueId: string;
+      at: number;
+    };
+    queued.length = 0;
+    await handleAssigned(tenantId, issueId, at);
+    await handleAssigned(tenantId, issueId, at);
+    expect(queued.map((q) => q.name)).toEqual(["investigate"]);
+  });
+});
+
 describe("installations", () => {
   it("keeps one tenant for a site with separate Jira and Confluence installations", async () => {
     await call("/jira/events/lifecycle", {});

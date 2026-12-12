@@ -111,10 +111,10 @@ modules:
       events:
         - avi:forge:installed:app
         - avi:forge:upgraded:app
+
+  preUninstall:
     - key: on-uninstall
       endpoint: uninstall
-      events:
-        - avi:forge:preuninstall:app
 
   scheduledTrigger:
     - key: refresh-app-token

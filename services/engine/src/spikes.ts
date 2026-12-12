@@ -71,6 +71,18 @@ export async function handleIssue(tenantId: string, issueId: string): Promise<vo
     await enqueue("signal", { tenantId, issueId }, { singletonKey: `${tenantId}:${issueId}` });
 }
 
+/** The ticket was given to Traceline. Event delivery can lag, so a run from the last minutes counts. */
+export async function handleAssigned(tenantId: string, issueId: string, at: number): Promise<void> {
+  const tenant = await tenantById(tenantId);
+  const issue = await (await jiraAs(tenant, null)).issue(issueId);
+  const last = await latest(tenant.id, issue.id);
+  if (last && last.createdAt.getTime() > at - 5 * 60_000) return;
+  await start({ tenant, issue, trigger: "assigned", accountId: null }).catch((error) => {
+    if (!(error instanceof UserError)) throw error;
+    log.warn({ tenant: tenant.id, err: error.message }, "assigned investigation not started");
+  });
+}
+
 const watches = (tenant: Tenant, issue: JiraIssue) =>
   tenant.config.spike.enabled &&
   tenant.config.supportProjects.includes(issue.projectKey) &&

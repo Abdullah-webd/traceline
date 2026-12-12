@@ -12,7 +12,7 @@ import { startEvents, stopEvents } from "./lib/events.ts";
 import { log } from "./lib/log.ts";
 import { startTracing, stopTracing } from "./llm/tracing.ts";
 import { enqueue, startQueue, stopQueue } from "./queue.ts";
-import { handleIssue, handleResolved, handleSignal, sweep } from "./spikes.ts";
+import { handleAssigned, handleIssue, handleResolved, handleSignal, sweep } from "./spikes.ts";
 
 const RETENTION_DAYS = 90;
 
@@ -42,6 +42,7 @@ await startQueue({
   reconcile: ({ workspaceId }) => reconcile(workspaceId),
   signal: ({ tenantId, issueId }) => handleSignal(tenantId, issueId),
   "issue-created": ({ tenantId, issueId }) => handleIssue(tenantId, issueId),
+  assigned: ({ tenantId, issueId, at }) => handleAssigned(tenantId, issueId, at),
   postmortem: ({ tenantId, issueId }) => handleResolved(tenantId, issueId),
   sweep: async () => {
     await Promise.all([failStuck(), failStuckChats(), releaseStuckActions()]);
