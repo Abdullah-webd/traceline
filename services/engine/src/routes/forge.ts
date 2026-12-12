@@ -1,0 +1,128 @@
+import { eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { z } from "zod";
+import { db, schema } from "../db/client.ts";
+import { log } from "../lib/log.ts";
+import { enqueue } from "../queue.ts";
+import type { AppEnv } from "./auth.ts";
+
+/** Forge posts either the bare event or {payload, context}, depending on the caller. */
+export const unwrap = (body: unknown): Record<string, unknown> => {
+  const outer = z.record(z.string(), z.unknown()).safeParse(body);
+  if (!outer.success) return {};
+  const inner = z.record(z.string(), z.unknown()).safeParse(outer.data.payload ?? outer.data.event);
+  return inner.success ? inner.data : outer.data;
+};
+
+const IssueEvent = z.object({
+  eventType: z.string(),
+  selfGenerated: z.boolean().optional(),
+  issue: z.object({ id: z.union([z.string(), z.number()]).transform(String) }),
+  changelog: z.object({ items: z.array(z.object({ field: z.string() })).default([]) }).nullish(),
+});
+
+/** Jira events. Verify, queue, answer: Forge allows five seconds. */
+export const jiraEvents = new Hono<AppEnv>()
+  .post("/issue", async (c) => {
+    const event = IssueEvent.safeParse(unwrap(await c.req.json().catch(() => null)));
+    if (!event.success) {
+      log.warn({ issues: event.error.issues.map((i) => i.path.join(".")) }, "unexpected issue event shape");
+      return c.body(null, 204);
+    }
+    const tenantId = c.get("tenant").id;
+    const issueId = event.data.issue.id;
+    const job = { tenantId, issueId };
+    const fields = new Set((event.data.changelog?.items ?? []).map((i) => i.field.toLowerCase()));
+    if (event.data.eventType === "avi:jira:created:issue" || fields.has("priority"))
+      await enqueue("issue-created", job, { singletonKey: `${tenantId}:${issueId}` });
+    if (fields.has("status") || fields.has("resolution"))
+      await enqueue("postmortem", job, { singletonKey: `${tenantId}:${issueId}` });
+    return c.body(null, 204);
+  })
+  // Installation, upgrade and the hourly schedule all do the same job: the auth
+  // middleware has already stored the fresh app token that came with the call.
+  .post("/lifecycle", (c) => {
+    log.info({ tenant: c.get("tenant").id }, "app token refreshed");
+    return c.body(null, 204);
+  })
+  .post("/uninstall", async (c) => {
+    const tenant = c.get("tenant");
+    await db().delete(schema.authToken).where(eq(schema.authToken.installationId, tenant.installationId));
+    await db().delete(schema.tenant).where(eq(schema.tenant.id, tenant.id));
+    log.info({ tenant: tenant.id }, "uninstalled, site data deleted");
+    return c.body(null, 204);
+  });
+
+const Repo = z.object({ slug: z.string().optional(), uuid: z.string() });
+const BbEvent = z.discriminatedUnion("eventType", [
+  z.object({
+    eventType: z.literal("avi:bitbucket:fulfilled:pullrequest"),
+    repository: Repo,
+    pullrequest: z.object({ id: z.number() }),
+  }),
+  z.object({
+    eventType: z.literal("avi:bitbucket:push:repository"),
+    repository: Repo,
+    push: z.object({
+      ref: z.string(),
+      mainbranch: z.boolean().default(false),
+      before: z.string().nullish(),
+      after: z.string().nullish(),
+    }),
+  }),
+  z.object({
+    eventType: z.literal("avi:bitbucket:completed:deployment"),
+    repository: Repo,
+    deployment: z.object({ uuid: z.string() }),
+    environment: z.object({ name: z.string(), type: z.string() }),
+  }),
+]);
+
+export const bitbucketEvents = new Hono<AppEnv>()
+  .post("/repository", async (c) => {
+    const parsed = BbEvent.safeParse(unwrap(await c.req.json().catch(() => null)));
+    if (!parsed.success) {
+      log.warn({ issues: parsed.error.issues.map((i) => i.path.join(".")) }, "unexpected Bitbucket event shape");
+      return c.body(null, 204);
+    }
+    const event = parsed.data;
+    const workspaceId = c.get("workspace").id;
+    const repo = event.repository.slug ?? event.repository.uuid;
+    if (event.eventType === "avi:bitbucket:fulfilled:pullrequest")
+      await enqueue("ingest-pr", { workspaceId, repo, prId: event.pullrequest.id });
+    else if (event.eventType === "avi:bitbucket:push:repository") {
+      const { mainbranch, after, before, ref } = event.push;
+      // A merge also arrives as a push. Waiting lets the pull request be indexed first.
+      if (mainbranch && after)
+        await enqueue(
+          "ingest-push",
+          { workspaceId, repo, branch: ref, from: before ?? null, to: after },
+          { startAfter: 20 },
+        );
+    } else
+      await enqueue("ingest-deployment", {
+        workspaceId,
+        repo,
+        deploymentId: event.deployment.uuid,
+        environment: event.environment.name,
+        environmentType: event.environment.type,
+      });
+    return c.body(null, 204);
+  })
+  .post("/lifecycle", async (c) => {
+    const { id } = c.get("workspace");
+    await enqueue("reconcile", { workspaceId: id }, { singletonKey: id });
+    return c.body(null, 204);
+  })
+  .post("/uninstall", async (c) => {
+    const workspace = c.get("workspace");
+    await db().delete(schema.authToken).where(eq(schema.authToken.installationId, workspace.installationId));
+    await db()
+      .update(schema.tenant)
+      .set({ bbWorkspaceId: null, bbInstallationId: null })
+      .where(eq(schema.tenant.bbWorkspaceId, workspace.id));
+    await db().delete(schema.changeEvent).where(eq(schema.changeEvent.workspaceId, workspace.id));
+    await db().delete(schema.deployment).where(eq(schema.deployment.workspaceId, workspace.id));
+    await db().delete(schema.workspace).where(eq(schema.workspace.id, workspace.id));
+    return c.body(null, 204);
+  });
