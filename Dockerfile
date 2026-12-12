@@ -13,6 +13,7 @@ WORKDIR /app/services/engine
 COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/packages /app/packages
 COPY --from=build /app/services/engine/package.json ./
+COPY --from=build /app/services/engine/node_modules ./node_modules
 COPY --from=build /app/services/engine/dist ./dist
 COPY --from=build /app/services/engine/drizzle ./drizzle
 COPY --from=build /app/services/engine/public ./public
