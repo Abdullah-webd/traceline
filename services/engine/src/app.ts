@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { serveStatic } from "@hono/node-server/serve-static";
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -14,6 +17,9 @@ import { bitbucketEvents, jiraEvents } from "./routes/forge.ts";
 import { mcp } from "./routes/mcp.ts";
 import { panel } from "./routes/panel.ts";
 import { workspacePage } from "./routes/workspace.ts";
+
+// dist/index.js and src/app.ts both sit one level below the package root.
+const PUBLIC = relative(process.cwd(), resolve(import.meta.dirname, "../public")) || ".";
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -45,6 +51,8 @@ export function createApp() {
   app.use("/bitbucket/*", forgeAuth("bitbucket"));
   app.route("/bitbucket/events", bitbucketEvents);
   app.route("/bitbucket/page", workspacePage);
+
+  if (existsSync(PUBLIC)) app.use(serveStatic({ root: PUBLIC }));
 
   app.notFound((c) => c.json({ error: "Not found" }, 404));
   app.onError((error, c) => {
