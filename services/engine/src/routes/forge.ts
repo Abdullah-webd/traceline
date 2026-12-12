@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db, schema } from "../db/client.ts";
 import { log } from "../lib/log.ts";
 import { enqueue } from "../queue.ts";
-import { checkAccess } from "../tenants.ts";
+import { autoConnect, checkAccess } from "../tenants.ts";
 import type { AppEnv } from "./auth.ts";
 
 /** Forge posts either the bare event or {payload, context}, depending on the caller. */
@@ -14,6 +14,8 @@ export const unwrap = (body: unknown): Record<string, unknown> => {
   const inner = z.record(z.string(), z.unknown()).safeParse(outer.data.payload ?? outer.data.event);
   return inner.success ? inner.data : outer.data;
 };
+
+const Installed = z.object({ installerAccountId: z.string() });
 
 const IssueEvent = z.object({
   eventType: z.string(),
@@ -56,8 +58,14 @@ export const jiraEvents = new Hono<AppEnv>()
   })
   // Installation, upgrade and the hourly schedule all do the same job: the auth
   // middleware has already stored the fresh app token that came with the call.
-  .post("/lifecycle", (c) => {
+  .post("/lifecycle", async (c) => {
     const tenant = c.get("tenant");
+    const installed = Installed.safeParse(unwrap(await c.req.json().catch(() => null)));
+    if (installed.success && c.get("forge").products.includes("jira")) {
+      const { installerAccountId } = installed.data;
+      await db().update(schema.tenant).set({ installerAccountId }).where(eq(schema.tenant.id, tenant.id));
+      await autoConnect(installerAccountId);
+    }
     // Not awaited: Forge allows five seconds for the answer.
     void checkAccess(c.get("forge"), tenant, c.get("tokens")).then((access) =>
       log.info({ tenant: tenant.id, ...access }, "app token refreshed"),
@@ -136,6 +144,12 @@ export const bitbucketEvents = new Hono<AppEnv>()
   })
   .post("/lifecycle", async (c) => {
     const { id } = c.get("workspace");
+    const installed = Installed.safeParse(unwrap(await c.req.json().catch(() => null)));
+    if (installed.success) {
+      const { installerAccountId } = installed.data;
+      await db().update(schema.workspace).set({ installerAccountId }).where(eq(schema.workspace.id, id));
+      await autoConnect(installerAccountId);
+    }
     await enqueue("reconcile", { workspaceId: id }, { singletonKey: id });
     return c.body(null, 204);
   })

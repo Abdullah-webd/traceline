@@ -1,3 +1,4 @@
+import { TenantConfig } from "@traceline/contracts";
 import { z } from "zod";
 
 const Env = z.object({
@@ -13,6 +14,11 @@ const Env = z.object({
   MAX_COST_PER_INVESTIGATION_USD: z.coerce.number().default(1),
   /** 32+ chars. Derives the token-encryption and action-signing keys. */
   ENGINE_SECRET: z.string().min(32),
+  /** JSON settings a newly installed site starts with. For single-company deployments; unset otherwise. */
+  DEFAULT_SETTINGS: z
+    .string()
+    .default("{}")
+    .transform((value) => TenantConfig.parse(JSON.parse(value))),
   FORGE_JIRA_APP_ID: z.string().min(1),
   FORGE_BITBUCKET_APP_ID: z.string().min(1),
   FORGE_JWKS_URL: z.string().url().default("https://forge.cdn.prod.atlassian-dev.net/.well-known/jwks.json"),

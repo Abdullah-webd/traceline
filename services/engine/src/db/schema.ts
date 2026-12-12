@@ -38,6 +38,7 @@ export const tenant = pgTable(
     confluenceInstallationId: text("confluence_installation_id"),
     siteUrl: text("site_url"),
     agentAccountId: text("agent_account_id"),
+    installerAccountId: text("installer_account_id"),
     bbWorkspaceId: text("bb_workspace_id"),
     bbInstallationId: text("bb_installation_id"),
     config: jsonb().$type<TenantConfig>().notNull(),
@@ -52,6 +53,7 @@ export const workspace = pgTable("workspace", {
   installationId: text("installation_id").notNull(),
   apiBase: text("api_base").notNull(),
   slug: text(),
+  installerAccountId: text("installer_account_id"),
   /** One-time code a workspace admin pastes into Traceline's Jira settings to connect the two. */
   linkCode: text("link_code"),
   linkCodeExpiresAt: at("link_code_expires_at"),

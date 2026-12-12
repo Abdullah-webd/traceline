@@ -1,6 +1,67 @@
 app:
+  id: ari:cloud:ecosystem::app/bf45e833-2f84-4534-8d0c-2ed397dfd165
   runtime:
     name: nodejs24.x
-  id: ari:cloud:ecosystem::app/bf45e833-2f84-4534-8d0c-2ed397dfd165
+
+modules:
+  trigger:
+    - key: on-repository-events
+      endpoint: repository-events
+      events:
+        - avi:bitbucket:fulfilled:pullrequest
+        - avi:bitbucket:push:repository
+        - avi:bitbucket:completed:deployment
+    - key: on-lifecycle
+      endpoint: lifecycle
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+
+  scheduledTrigger:
+    - key: refresh-app-token
+      endpoint: lifecycle
+      interval: hour
+
+  preUninstall:
+    - key: on-uninstall
+      endpoint: uninstall
+
+  endpoint:
+    - key: repository-events
+      remote: engine
+      route:
+        path: /bitbucket/events/repository
+      auth: &system
+        appSystemToken:
+          enabled: true
+    - key: lifecycle
+      remote: engine
+      route:
+        path: /bitbucket/events/lifecycle
+      auth: *system
+    - key: uninstall
+      remote: engine
+      route:
+        path: /bitbucket/events/uninstall
+      auth: *system
+
+remotes:
+  - key: engine
+    baseUrl: https://engine-production-9447161e.up.railway.app
+    operations:
+      - compute
+      - storage
+    storage:
+      # Author names and the diffs of merged changes are kept for up to 90 days.
+      inScopeEUD: true
+
 permissions:
-  scopes: []
+  scopes:
+    - read:repository:bitbucket
+    - write:repository:bitbucket
+    - read:pullrequest:bitbucket
+    - write:pullrequest:bitbucket
+    - read:pipeline:bitbucket
+    - read:workspace:bitbucket
+    - read:user:bitbucket
+    - read:app-system-token

@@ -15,6 +15,13 @@
       "when": 1797097820498,
       "tag": "0001_confluence_installation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797105983181,
+      "tag": "0002_installers",
+      "breakpoints": true
     }
   ]
 }

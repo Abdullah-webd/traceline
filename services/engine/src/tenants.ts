@@ -1,4 +1,4 @@
-import { defaultConfig, TenantConfig } from "@traceline/contracts";
+import { TenantConfig } from "@traceline/contracts";
 import { eq } from "drizzle-orm";
 import { BitbucketClient } from "./atlassian/bitbucket.ts";
 import { ConfluenceClient } from "./atlassian/confluence.ts";
@@ -6,6 +6,7 @@ import { ApiError } from "./atlassian/http.ts";
 import { JiraClient } from "./atlassian/jira.ts";
 import type { ForgeContext } from "./auth/fit.ts";
 import { getToken, SYSTEM, saveToken, TokenUnavailableError } from "./auth/tokens.ts";
+import { env } from "./config.ts";
 import { db, schema } from "./db/client.ts";
 import { log } from "./lib/log.ts";
 
@@ -37,7 +38,7 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
             cloudId: ctx.cloudId,
             installationId: ctx.installationId,
             jiraApiBase: ctx.jiraApiBase,
-            config: defaultConfig(),
+            config: env().DEFAULT_SETTINGS,
           })
           .returning();
     return hydrate(row as Tenant);
@@ -63,7 +64,7 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
   };
   const [row] = await db()
     .insert(t)
-    .values({ ...values, cloudId: ctx.cloudId, config: defaultConfig() })
+    .values({ ...values, cloudId: ctx.cloudId, config: env().DEFAULT_SETTINGS })
     .onConflictDoUpdate({ target: t.cloudId, set: values })
     .returning();
   return hydrate(row as Tenant);
@@ -184,4 +185,31 @@ export async function checkAccess(
     }
   }
   return result;
+}
+
+/**
+ * Installing an app needs admin rights, so one person who installed both apps administers both sides
+ * and the two can be connected without a code. Anything less clear-cut is left to the settings page.
+ */
+export async function autoConnect(accountId: string): Promise<void> {
+  const w = schema.workspace;
+  const [tenants, workspaces] = await Promise.all([
+    db().select().from(t).where(eq(t.installerAccountId, accountId)),
+    db().select().from(w).where(eq(w.installerAccountId, accountId)),
+  ]);
+  const [tenant, workspace] = [tenants[0], workspaces[0]];
+  if (tenants.length !== 1 || workspaces.length !== 1 || !tenant || !workspace || tenant.bbWorkspaceId) return;
+  const [taken] = await db().select({ id: t.id }).from(t).where(eq(t.bbWorkspaceId, workspace.id));
+  if (taken) return;
+  await db()
+    .update(t)
+    .set({ bbWorkspaceId: workspace.id, bbInstallationId: workspace.installationId })
+    .where(eq(t.id, tenant.id));
+  await audit(
+    hydrate(tenant),
+    "bitbucket.connected",
+    { workspace: workspace.slug, automatic: true },
+    { actor: accountId },
+  );
+  log.info({ tenant: tenant.id, workspace: workspace.slug }, "connected Bitbucket: same person installed both apps");
 }

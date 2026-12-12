@@ -464,6 +464,15 @@ describe("connecting Bitbucket", () => {
     expect((await call("/jira/admin/connect", { code }, { ui: true })).status).toBe(400);
   });
 
+  it("connects by itself only when one person installed both apps", async () => {
+    const connected = async () => (await db().select().from(schema.tenant))[0]?.bbWorkspaceId;
+    await call("/bitbucket/events/lifecycle", { installerAccountId: "bb-admin" }, { app: "bitbucket" });
+    await call("/jira/events/lifecycle", { installerAccountId: "jira-admin" });
+    expect(await connected()).toBeNull();
+    await call("/bitbucket/events/lifecycle", { installerAccountId: "jira-admin" }, { app: "bitbucket" });
+    expect(await connected()).toBe("ws-1");
+  });
+
   it("searches only the connected workspace, within the window", async () => {
     const { changeStore } = await import("../src/investigation/change-store.ts");
     await db()
