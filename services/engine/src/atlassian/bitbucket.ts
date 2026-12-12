@@ -77,15 +77,15 @@ export class BitbucketClient {
   workspace(): Promise<{ slug: string; name: string }> {
     return this.#call(`/workspaces/${this.#ws}`);
   }
-  /** Accepts an Atlassian account id. False when the person is not in the workspace. */
-  async isMember(accountId: string): Promise<boolean> {
-    try {
-      await this.#call(`/workspaces/${this.#ws}/members/${seg(accountId)}`);
-      return true;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 404) return false;
-      throw error;
-    }
+  /** Whether a person, by Atlassian account id, may push to a repository themselves. */
+  async canWrite(repo: string, accountId: string): Promise<boolean> {
+    const people = await this.#pages<{ permission: string; user?: BbUser }>(
+      `/workspaces/${this.#ws}/permissions/repositories/${seg(repo)}`,
+      { q: `user.account_id="${accountId.replace(/[^\w:-]/g, "")}"` },
+      1_000,
+    );
+    // Checked here as well, in case the filter is ignored.
+    return people.some((p) => p.user?.account_id === accountId && ["write", "admin"].includes(p.permission));
   }
   repos(): Promise<BbRepo[]> {
     return this.#pages(`/repositories/${this.#ws}`, {}, 200);

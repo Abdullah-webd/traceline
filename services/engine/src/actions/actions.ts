@@ -65,8 +65,8 @@ async function revertPlan(
   if (!change) throw new UserError("The suspect change is no longer in Traceline's index.", 404);
   const bb = await bitbucketFor(workspaceId);
   // The pull request is opened by the app, so check the person could have opened it themselves.
-  if (!(await bb.isMember(ctx.accountId)))
-    throw new UserError("Only members of the connected Bitbucket workspace can open a revert.", 403);
+  if (!(await bb.canWrite(change.repo, ctx.accountId)))
+    throw new UserError(`You need write access to ${change.repo} in Bitbucket to open a revert.`, 403);
   return { change, plan: await planRevert(bb, change), bb };
 }
 
