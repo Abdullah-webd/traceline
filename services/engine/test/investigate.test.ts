@@ -35,6 +35,7 @@ const brief = {
   symptoms: ["payments fail"],
   signature: ["CARD_TOKEN_EXPIRED", "retryCharge"],
   firstSignalAt: null,
+  firstSignalExact: false,
   searchPhrases: [],
 };
 const good = {

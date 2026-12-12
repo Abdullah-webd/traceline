@@ -9,8 +9,8 @@ export type Deployment = typeof deployment.$inferSelect;
 export interface IssuePort {
   issue(key: string): Promise<JiraIssue>;
   comments(key: string): Promise<{ author: string; at: string; body: string }[]>;
-  /** Free-text search in watched projects, created within the window. */
-  search(input: { text: string; from: Date; to: Date; resolvedOnly?: boolean }): Promise<JiraIssue[]>;
+  /** Tickets in watched projects created within the window, newest first. Empty text means all of them. */
+  search(input: { text: string; from: Date; to: Date; resolvedOnly?: boolean; limit?: number }): Promise<JiraIssue[]>;
   url(key: string): string;
 }
 

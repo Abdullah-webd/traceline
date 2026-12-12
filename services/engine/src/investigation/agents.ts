@@ -20,6 +20,7 @@ export const Brief = z.object({
   symptoms: z.array(z.string()),
   signature: z.array(z.string()),
   firstSignalAt: z.string().nullable(),
+  firstSignalExact: z.boolean(),
   searchPhrases: z.array(z.string()),
 });
 export type Brief = z.infer<typeof Brief>;
@@ -203,7 +204,11 @@ export async function searchKnowledge(input: {
         description: "Search Confluence pages by a few keywords. Returns page ids, titles and excerpts.",
         parameters: z.object({ keywords: z.string() }),
         run: async ({ keywords }) => {
-          const hits = await input.ports.knowledge.search(keywords, input.t0);
+          const hits = await broaden(
+            keywords,
+            (text) => input.ports.knowledge.search(text, input.t0),
+            (hit) => hit.id,
+          );
           for (const hit of hits) urls.set(hit.id, hit.url);
           return hits.length
             ? hits.map(({ id, title, excerpt }) => ({ id, title, excerpt: excerpt.slice(0, 240) }))
@@ -232,6 +237,27 @@ export async function searchKnowledge(input: {
   });
 }
 
+/** Both Jira and Confluence want every word to match. When that finds nothing, try the words one by one. */
+async function broaden<T>(
+  keywords: string,
+  search: (text: string) => Promise<T[]>,
+  id: (hit: T) => string,
+): Promise<T[]> {
+  const exact = await search(keywords);
+  const words = [...new Set(keywords.split(/\s+/).filter((w) => w.length > 3))].slice(0, 5);
+  if (exact.length > 0 || words.length < 2) return exact;
+  const found = new Map<string, { hit: T; count: number }>();
+  for (const list of await Promise.all(words.map(search)))
+    for (const hit of list) {
+      const seen = found.get(id(hit));
+      found.set(id(hit), { hit, count: (seen?.count ?? 0) + 1 });
+    }
+  return [...found.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10)
+    .map((f) => f.hit);
+}
+
 /* ---------- Signal investigator ---------- */
 export interface SignalFinding {
   duplicates: { issue: JiraIssue; reason: string }[];
@@ -247,6 +273,18 @@ export async function findSignals(input: {
   budget: Budget;
 }): Promise<SignalFinding> {
   const seen = new Map<string, JiraIssue>();
+  const collect = (hits: JiraIssue[]) => {
+    const others = hits.filter((hit) => hit.key !== input.issue.key);
+    for (const hit of others) seen.set(hit.key, hit);
+    return others.map((t) => ({
+      key: t.key,
+      createdAt: t.createdAt,
+      summary: t.summary,
+      description: t.description.slice(0, 350),
+    }));
+  };
+  // Customers rarely use our words, so show the model what came in instead of relying on keywords alone.
+  const recent = collect(await input.ports.issues.search({ text: "", from: input.from, to: input.to, limit: 40 }));
   const result = await ask({
     name: "signal-investigator",
     model: env().MODEL_WORKER,
@@ -265,27 +303,20 @@ export async function findSignals(input: {
         description: "Search tickets created around the incident by a few keywords.",
         parameters: z.object({ keywords: z.string() }),
         run: async ({ keywords }) => {
-          const hits = (await input.ports.issues.search({ text: keywords, from: input.from, to: input.to })).filter(
-            (hit) => hit.key !== input.issue.key,
+          const hits = await broaden(
+            keywords,
+            (text) => input.ports.issues.search({ text, from: input.from, to: input.to }),
+            (hit) => hit.key,
           );
-          for (const hit of hits) seen.set(hit.key, hit);
-          return hits.length
-            ? data(
-                "tickets",
-                hits.slice(0, 15).map((t) => ({
-                  key: t.key,
-                  createdAt: t.createdAt,
-                  summary: t.summary,
-                  description: t.description.slice(0, 350),
-                })),
-              )
-            : "No tickets match. Try fewer or different words.";
+          const list = collect(hits).slice(0, 15);
+          return list.length ? data("tickets", list) : "No tickets match. Try fewer or different words.";
         },
       }),
     ],
     input: [
       `The incident ticket is ${input.issue.key}, created ${input.issue.createdAt}.`,
       data("incident", input.brief),
+      data("tickets created around the incident", recent),
     ].join("\n\n"),
   });
   const keys = new Set<string>();
@@ -324,7 +355,7 @@ export async function synthesize(input: {
   t0: Date;
   evidence: unknown;
   topDiffs: { id: string; diff: string }[];
-  affected: number;
+  affected: number | null;
   unavailable: string[];
   repair?: { draft: Draft; problems: string[] };
   model?: string;

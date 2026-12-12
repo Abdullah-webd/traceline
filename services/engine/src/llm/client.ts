@@ -140,6 +140,13 @@ export async function ask<S extends z.ZodType>(options: AskOptions<S>): Promise<
   }
 }
 
+/** The SDK's parse helper adds fields to the output that the API refuses to take back as input. */
+export function toInput(item: object): ResponseInputItem {
+  const { parsed_arguments: _, ...rest } = item as Record<string, unknown>;
+  if (Array.isArray(rest.content)) rest.content = rest.content.map(({ parsed: __, ...part }) => part);
+  return rest as unknown as ResponseInputItem;
+}
+
 async function attempt<S extends z.ZodType>(options: AskOptions<S>): Promise<z.infer<S>> {
   const { budget, tools = [] } = options;
   const maxToolCalls = options.maxToolCalls ?? 12;
@@ -198,7 +205,7 @@ async function attempt<S extends z.ZodType>(options: AskOptions<S>): Promise<z.i
         `${options.name}: no usable answer (${response.incomplete_details?.reason ?? "refused or empty"})`,
       );
     }
-    input.push(...(response.output as ResponseInputItem[]));
+    input.push(...response.output.map(toInput));
     calls += requested.length;
     const results = await Promise.all(
       requested.map(async (call) => ({

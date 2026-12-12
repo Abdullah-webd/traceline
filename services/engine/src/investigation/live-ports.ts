@@ -22,18 +22,17 @@ export async function livePorts(tenant: Tenant, accountId: string | null, projec
     issues: {
       issue: (k) => jira.issue(k),
       comments: (k) => jira.comments(k),
-      async search({ text, from, to, resolvedOnly }) {
+      async search({ text, from, to, resolvedOnly, limit = 20 }) {
         const terms = searchTerms(text);
-        if (!terms) return [];
         return jira.search(
           `${[
             `project in (${projects.map(key).join(", ")})`,
-            `text ~ ${quote(terms)}`,
+            ...(terms ? [`text ~ ${quote(terms)}`] : []),
             `created >= ${ms(from)}`,
             `created <= ${ms(to)}`,
             ...(resolvedOnly ? ["statusCategory = Done"] : []),
           ].join(" AND ")} ORDER BY created DESC`,
-          20,
+          limit,
         );
       },
       url: (k) => issueUrl(tenant, k),

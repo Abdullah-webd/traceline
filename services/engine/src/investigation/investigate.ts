@@ -55,13 +55,14 @@ export function fallbackBrief(issue: JiraIssue, services: string[]): Brief {
     symptoms: [issue.summary],
     signature: [...new Set(identifiers ?? [])].slice(0, 12),
     firstSignalAt: null,
+    firstSignalExact: false,
     searchPhrases: [issue.summary.split(/\s+/).slice(0, 5).join(" ")],
   };
 }
 
 function startOf(issue: JiraIssue, brief: Brief): Date {
   const created = new Date(issue.createdAt);
-  const claimed = brief.firstSignalAt ? new Date(brief.firstSignalAt) : null;
+  const claimed = brief.firstSignalExact && brief.firstSignalAt ? new Date(brief.firstSignalAt) : null;
   const plausible =
     claimed &&
     !Number.isNaN(claimed.getTime()) &&
@@ -200,7 +201,7 @@ export async function investigate(input: InvestigateInput): Promise<InvestigateR
         const found = await findSignals({
           issue,
           brief,
-          from: new Date(t0.getTime() - 24 * 3_600_000),
+          from: new Date(t0.getTime() - 2 * 3_600_000),
           to: new Date(new Date(issue.createdAt).getTime() + 7 * 86_400_000),
           ports,
           budget,
@@ -255,7 +256,18 @@ export async function investigate(input: InvestigateInput): Promise<InvestigateR
     });
 
   /* Evidence store */
-  const evidence: Evidence[] = [];
+  const evidence: Evidence[] = [
+    {
+      id: "tkt-1",
+      kind: "customer_signal",
+      title: `${issue.key}: ${issue.summary}`,
+      summary: issue.description.slice(0, 600) || issue.summary,
+      url: ports.issues.url(issue.key),
+      observedAt: iso(issue.createdAt),
+      score: null,
+      data: { issueKey: issue.key, issueId: issue.id, isIncident: true },
+    },
+  ];
   const diffs = new Map<string, string>();
   for (const { id, scored, assessment } of ranked.slice(0, 8)) {
     const c = scored.change;
@@ -363,7 +375,7 @@ export async function investigate(input: InvestigateInput): Promise<InvestigateR
     t0,
     evidence: evidence.map(({ url: _, ...rest }) => rest),
     topDiffs,
-    affected: signals.duplicates.length,
+    affected: unavailable.includes("signals") ? null : signals.duplicates.length,
     unavailable,
     budget,
   };
@@ -392,7 +404,12 @@ export async function investigate(input: InvestigateInput): Promise<InvestigateR
   const byId = new Map(ranked.map((r) => [r.id, r]));
   const hypotheses: Hypothesis[] = draft.hypotheses.map((h, index) => {
     const suspect = h.suspectId ? byId.get(h.suspectId) : undefined;
-    const runnerUp = Math.max(0, ...ranked.filter((r) => r.id !== h.suspectId).map((r) => r.scored.score));
+    const runnerUp = Math.max(
+      0,
+      ...ranked
+        .filter((r) => r.id !== h.suspectId && r.assessment?.plausibility !== "unlikely")
+        .map((r) => r.scored.score),
+    );
     const cited = h.reasons.flatMap((r) => r.evidenceIds);
     return {
       rank: index + 1,
@@ -408,7 +425,7 @@ export async function investigate(input: InvestigateInput): Promise<InvestigateR
             hasDirectEvidence: suspect.scored.matchedTerms.length > 0 || cited.some((id) => id.startsWith("kb-")),
           })
         : // Nothing in the code to verify against, so never claim more than medium.
-          h.plausibility === "likely" && cited.length >= 2
+          h.plausibility === "likely" && cited.length > 0
           ? "medium"
           : "low",
       reasons: h.reasons,

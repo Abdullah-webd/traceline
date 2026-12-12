@@ -1,0 +1,24 @@
+{
+  "name": "@traceline/evals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./world": "./world/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "eval": "tsx --env-file=../.env src/run.ts"
+  },
+  "dependencies": {
+    "@traceline/contracts": "^1.0.0",
+    "diff": "^9.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "@types/node": "^26.6.12"
+  }
+}
