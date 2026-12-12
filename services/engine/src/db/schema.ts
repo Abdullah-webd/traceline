@@ -35,6 +35,7 @@ export const tenant = pgTable(
     installationId: text("installation_id").notNull(),
     jiraApiBase: text("jira_api_base").notNull(),
     confluenceApiBase: text("confluence_api_base"),
+    confluenceInstallationId: text("confluence_installation_id"),
     siteUrl: text("site_url"),
     agentAccountId: text("agent_account_id"),
     bbWorkspaceId: text("bb_workspace_id"),

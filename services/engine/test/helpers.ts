@@ -19,6 +19,7 @@ export function invocation(
     audience?: string;
     expired?: boolean;
     cloudId?: string;
+    product?: "confluence";
   } = {},
 ) {
   const id = app === "jira" ? process.env.FORGE_JIRA_APP_ID : process.env.FORGE_BITBUCKET_APP_ID;
@@ -28,11 +29,11 @@ export function invocation(
       ? [
           { name: "jira", cloudId, apiBaseUrl: `https://api.atlassian.com/ex/jira/${cloudId}` },
           { name: "confluence", cloudId, apiBaseUrl: `https://api.atlassian.com/ex/confluence/${cloudId}` },
-        ]
+        ].filter((c) => c.name === (over.product ?? "jira"))
       : [{ name: "bitbucket", workspaceId: "{ws-1}", apiBaseUrl: "https://api.bitbucket.org/2.0" }];
   return new SignJWT({
     app: {
-      installation: { id: `install-${app}-${cloudId}`, contexts },
+      installation: { id: `install-${over.product ?? app}-${cloudId}`, contexts },
       apiBaseUrl: contexts[0]?.apiBaseUrl,
       module: { key: "m" },
     },

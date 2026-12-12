@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "confluence_installation_id" text;

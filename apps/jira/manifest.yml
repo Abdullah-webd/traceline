@@ -1,6 +1,219 @@
 app:
+  id: ari:cloud:ecosystem::app/8665af71-3b7f-4e57-b751-6521e50059ec
   runtime:
     name: nodejs24.x
-  id: ari:cloud:ecosystem::app/8665af71-3b7f-4e57-b751-6521e50059ec
+  rovo:
+    tag: trace
+    description: Finds the code change behind an incident
+    keywords:
+      - incident
+      - root cause
+      - outage
+      - postmortem
+
+modules:
+  rovo:agentConnector:
+    - key: traceline-agent
+      name: Traceline
+      description: Investigates incidents. Assign a ticket and Traceline names the code change most likely to have caused the problem, with the evidence.
+      icon: resource:icons;agent.svg
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: "1.0"
+          jsonRpcTransport:
+            endpoint: a2a
+            streaming: true
+
+  rovo:mcp:
+    - key: traceline-mcp
+      name: Traceline
+      tools:
+        - traceline-investigate
+        - traceline-get-dossier
+        - traceline-find-suspects
+        - traceline-similar
+        - traceline-preview-links
+
+  action:
+    - key: traceline-investigate
+      name: Investigate an incident
+      endpoint: mcp-investigate
+      actionVerb: CREATE
+      description: Starts a root cause investigation of a Jira ticket and returns the result, or its progress if it is still running. Use when someone asks why something broke or what caused an incident.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: Key of the incident ticket, for example OPS-123
+    - key: traceline-get-dossier
+      name: Get an investigation
+      endpoint: mcp-get-dossier
+      actionVerb: GET
+      description: Returns the finished investigation of a Jira ticket, with ranked causes, evidence, timeline and affected tickets. Use before answering questions about an incident that was already investigated.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: Key of the incident ticket, for example OPS-123
+    - key: traceline-find-suspects
+      name: Find suspect changes
+      endpoint: mcp-find-suspects
+      actionVerb: GET
+      description: Lists code changes merged in Bitbucket shortly before a ticket was created. Add a query to search their diffs for an error code, function or setting.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: Key of the ticket whose creation time ends the search window
+        query:
+          title: Search words
+          type: string
+          required: false
+          description: Error code, function name or setting to look for in the diffs
+    - key: traceline-similar
+      name: Find similar incidents
+      endpoint: mcp-similar
+      actionVerb: GET
+      description: Finds resolved tickets and Confluence postmortems or runbooks that match a problem.
+      inputs:
+        query:
+          title: Problem
+          type: string
+          required: true
+          description: The problem in a few words, for example card payments timing out
+    - key: traceline-preview-links
+      name: Preview links to matching tickets
+      endpoint: mcp-preview-links
+      actionVerb: GET
+      description: Shows which customer tickets report the same problem as an investigated incident and would be linked to it. Changes nothing. A person confirms the links in the Traceline panel.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: Key of the incident ticket, for example OPS-123
+
+  trigger:
+    - key: on-issue-events
+      endpoint: issue-events
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+    - key: on-lifecycle
+      endpoint: lifecycle
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+    - key: on-uninstall
+      endpoint: uninstall
+      events:
+        - avi:forge:preuninstall:app
+
+  scheduledTrigger:
+    - key: refresh-app-token
+      endpoint: lifecycle
+      interval: hour
+
+  jira:entityProperty:
+    - key: traceline-result
+      entityType: issue
+      propertyKey: traceline
+      values:
+        - path: confidence
+          type: string
+          searchAlias: tracelineConfidence
+        - path: service
+          type: string
+          searchAlias: tracelineService
+        - path: suspect
+          type: string
+          searchAlias: tracelineSuspect
+        - path: affected
+          type: number
+          searchAlias: tracelineAffected
+
+  endpoint:
+    - key: a2a
+      remote: engine
+      route:
+        path: /jira/a2a
+      auth: &both
+        appSystemToken:
+          enabled: true
+        appUserToken:
+          enabled: true
+    - key: mcp-investigate
+      remote: engine
+      route:
+        path: /jira/mcp/investigate
+      auth: *both
+    - key: mcp-get-dossier
+      remote: engine
+      route:
+        path: /jira/mcp/get-dossier
+      auth: *both
+    - key: mcp-find-suspects
+      remote: engine
+      route:
+        path: /jira/mcp/find-suspects
+      auth: *both
+    - key: mcp-similar
+      remote: engine
+      route:
+        path: /jira/mcp/similar-incidents
+      auth: *both
+    - key: mcp-preview-links
+      remote: engine
+      route:
+        path: /jira/mcp/preview-links
+      auth: *both
+    - key: issue-events
+      remote: engine
+      route:
+        path: /jira/events/issue
+      auth: &system
+        appSystemToken:
+          enabled: true
+    - key: lifecycle
+      remote: engine
+      route:
+        path: /jira/events/lifecycle
+      auth: *system
+    - key: uninstall
+      remote: engine
+      route:
+        path: /jira/events/uninstall
+      auth: *system
+
+resources:
+  - key: icons
+    path: resources/icons
+
+remotes:
+  - key: engine
+    baseUrl: https://engine-production-9447161e.up.railway.app
+    operations:
+      - compute
+      - storage
+    storage:
+      # Ticket text, account ids and code diffs are kept for up to 90 days.
+      inScopeEUD: true
+
 permissions:
-  scopes: []
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - search:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:app-system-token
+    - read:app-user-token

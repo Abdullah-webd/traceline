@@ -2,6 +2,7 @@ import { defaultConfig, TenantConfig } from "@traceline/contracts";
 import { eq } from "drizzle-orm";
 import { BitbucketClient } from "./atlassian/bitbucket.ts";
 import { ConfluenceClient } from "./atlassian/confluence.ts";
+import { ApiError } from "./atlassian/http.ts";
 import { JiraClient } from "./atlassian/jira.ts";
 import type { ForgeContext } from "./auth/fit.ts";
 import { getToken, SYSTEM, saveToken, TokenUnavailableError } from "./auth/tokens.ts";
@@ -22,9 +23,28 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
   if (!ctx.cloudId || !ctx.jiraApiBase) throw new Error("This call is not from a Jira site");
   await saveToken(ctx.installationId, SYSTEM, tokens.system);
   const [found] = await db().select().from(t).where(eq(t.cloudId, ctx.cloudId));
+
+  // The Confluence installation belongs to the site's tenant but has its own id and tokens.
+  if (!ctx.products.includes("jira") && ctx.products.includes("confluence")) {
+    const values = { confluenceInstallationId: ctx.installationId, confluenceApiBase: ctx.confluenceApiBase };
+    if (found?.confluenceInstallationId === ctx.installationId) return hydrate(found);
+    const [row] = found
+      ? await db().update(t).set(values).where(eq(t.id, found.id)).returning()
+      : await db()
+          .insert(t)
+          .values({
+            ...values,
+            cloudId: ctx.cloudId,
+            installationId: ctx.installationId,
+            jiraApiBase: ctx.jiraApiBase,
+            config: defaultConfig(),
+          })
+          .returning();
+    return hydrate(row as Tenant);
+  }
+
   if (found && found.installationId === ctx.installationId && found.jiraApiBase === ctx.jiraApiBase && found.siteUrl)
     return hydrate(found);
-
   let siteUrl = ctx.siteUrl ?? found?.siteUrl ?? null;
   const token = tokens.system ?? tokens.user;
   if (!siteUrl && token)
@@ -36,7 +56,6 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
         return null;
       });
   const values = {
-    cloudId: ctx.cloudId,
     installationId: ctx.installationId,
     jiraApiBase: ctx.jiraApiBase,
     confluenceApiBase: ctx.confluenceApiBase,
@@ -44,7 +63,7 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
   };
   const [row] = await db()
     .insert(t)
-    .values({ ...values, config: defaultConfig() })
+    .values({ ...values, cloudId: ctx.cloudId, config: defaultConfig() })
     .onConflictDoUpdate({ target: t.cloudId, set: values })
     .returning();
   return hydrate(row as Tenant);
@@ -68,9 +87,11 @@ export async function jiraAs(tenant: Tenant, accountId: string | null): Promise<
 
 export async function confluenceAs(tenant: Tenant, accountId: string | null): Promise<ConfluenceClient> {
   if (!tenant.confluenceApiBase) throw new Error("Confluence is not connected");
+  // People's tokens come from Jira; the app's own token comes from its Confluence installation.
+  const installation = accountId ? tenant.installationId : (tenant.confluenceInstallationId ?? tenant.installationId);
   return new ConfluenceClient(
     tenant.confluenceApiBase,
-    await getToken(tenant.installationId, accountId ?? SYSTEM),
+    await getToken(installation, accountId ?? SYSTEM),
     tenant.siteUrl,
   );
 }
@@ -132,4 +153,30 @@ export async function audit(
       type,
       payload,
     });
+}
+
+/** Can the tokens on this call still reach the products? Logged on every refresh, so a lost permission shows up early. */
+export async function checkAccess(
+  ctx: ForgeContext,
+  tenant: Tenant,
+  tokens: ForgeTokens,
+): Promise<Record<string, string>> {
+  const result: Record<string, string> = { products: ctx.products.join("+") };
+  const probe = async (name: string, run: () => Promise<unknown>) => {
+    result[name] = await run().then(
+      () => "ok",
+      (error: unknown) => (error instanceof ApiError ? String(error.status) : "error"),
+    );
+  };
+  for (const [who, token] of Object.entries(tokens)) {
+    if (!token) continue;
+    await probe(`jira.${who}`, () => new JiraClient(tenant.jiraApiBase, token).myself());
+    const { confluenceApiBase, siteUrl } = tenant;
+    if (confluenceApiBase) {
+      const wiki = new ConfluenceClient(confluenceApiBase, token, siteUrl);
+      await probe(`confluenceSearch.${who}`, () => wiki.search("type = page", 1));
+      await probe(`confluenceSpaces.${who}`, () => wiki.spaces());
+    }
+  }
+  return result;
 }

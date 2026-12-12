@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, schema } from "../db/client.ts";
 import { log } from "../lib/log.ts";
 import { enqueue } from "../queue.ts";
+import { checkAccess } from "../tenants.ts";
 import type { AppEnv } from "./auth.ts";
 
 /** Forge posts either the bare event or {payload, context}, depending on the caller. */
@@ -42,12 +43,22 @@ export const jiraEvents = new Hono<AppEnv>()
   // Installation, upgrade and the hourly schedule all do the same job: the auth
   // middleware has already stored the fresh app token that came with the call.
   .post("/lifecycle", (c) => {
-    log.info({ tenant: c.get("tenant").id }, "app token refreshed");
+    const tenant = c.get("tenant");
+    // Not awaited: Forge allows five seconds for the answer.
+    void checkAccess(c.get("forge"), tenant, c.get("tokens")).then((access) =>
+      log.info({ tenant: tenant.id, ...access }, "app token refreshed"),
+    );
     return c.body(null, 204);
   })
   .post("/uninstall", async (c) => {
     const tenant = c.get("tenant");
-    await db().delete(schema.authToken).where(eq(schema.authToken.installationId, tenant.installationId));
+    const { installationId, products } = c.get("forge");
+    await db().delete(schema.authToken).where(eq(schema.authToken.installationId, installationId));
+    if (!products.includes("jira")) {
+      // Only Confluence was removed. The Jira side keeps working without it.
+      await db().update(schema.tenant).set({ confluenceInstallationId: null }).where(eq(schema.tenant.id, tenant.id));
+      return c.body(null, 204);
+    }
     await db().delete(schema.tenant).where(eq(schema.tenant.id, tenant.id));
     log.info({ tenant: tenant.id }, "uninstalled, site data deleted");
     return c.body(null, 204);

@@ -12,6 +12,8 @@ export interface ForgeContext {
   apiBaseUrl: string;
   jiraApiBase: string | null;
   confluenceApiBase: string | null;
+  /** Products this installation covers. Jira and Confluence are installed separately. */
+  products: ("jira" | "confluence" | "bitbucket")[];
   principal: string | null;
   moduleKey: string | null;
   /** Issue the calling UI module is rendered on; comes from the signed token, never the body. */
@@ -87,6 +89,9 @@ export async function verifyFit(authorization: string | undefined, app: ForgeApp
     apiBaseUrl,
     jiraApiBase: base("jira") ?? (cloudId ? `https://api.atlassian.com/ex/jira/${cloudId}` : null),
     confluenceApiBase: base("confluence") ?? (cloudId ? `https://api.atlassian.com/ex/confluence/${cloudId}` : null),
+    products: (["jira", "confluence", "bitbucket"] as const).filter((product) =>
+      contexts.some((c) => c.name?.toLowerCase() === product || c.apiBaseUrl?.includes(`/ex/${product}/`)),
+    ),
     principal: claims.principal ?? null,
     moduleKey: claims.app?.module?.key ?? null,
     issue: issue?.id && issue.key ? { id: String(issue.id), key: issue.key } : null,

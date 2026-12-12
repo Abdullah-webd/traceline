@@ -119,6 +119,7 @@ const call = async (
     noAuth?: boolean;
     app?: "jira" | "bitbucket";
     ui?: boolean;
+    product?: "confluence";
   } = {},
 ) => {
   const user = over.user ?? "alice";
@@ -128,7 +129,7 @@ const call = async (
       ...(over.noAuth
         ? {}
         : {
-            authorization: `Bearer ${await invocation(over.app ?? "jira", over.ui ? { principal: user, ...(over.issue ? { issue: over.issue } : {}) } : {})}`,
+            authorization: `Bearer ${await invocation(over.app ?? "jira", over.ui ? { principal: user, ...(over.issue ? { issue: over.issue } : {}) } : over.product ? { product: over.product } : {})}`,
           }),
       "x-forge-oauth-system": "system-token",
       "x-forge-oauth-user": `user-${user}`,
@@ -403,6 +404,23 @@ describe("events", () => {
     );
     expect(queued.map((q) => q.name)).toEqual(["issue-created", "postmortem", "ingest-pr"]);
     expect(queued[2]?.data).toEqual({ workspaceId: "ws-1", repo: "payments-api", prId: 7 });
+  });
+});
+
+describe("installations", () => {
+  it("keeps one tenant for a site with separate Jira and Confluence installations", async () => {
+    await call("/jira/events/lifecycle", {});
+    await call("/jira/events/lifecycle", {}, { product: "confluence" });
+    const [tenant, ...others] = await db().select().from(schema.tenant);
+    expect(others).toEqual([]);
+    expect(tenant).toMatchObject({
+      installationId: "install-jira-cloud-1",
+      confluenceInstallationId: "install-confluence-cloud-1",
+    });
+    await call("/jira/events/uninstall", {}, { product: "confluence" });
+    expect(await db().select().from(schema.tenant)).toMatchObject([{ confluenceInstallationId: null }]);
+    await call("/jira/events/uninstall", {});
+    expect(await db().select().from(schema.tenant)).toEqual([]);
   });
 });
 
