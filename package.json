@@ -9,6 +9,7 @@
     "packages/*",
     "services/*",
     "apps/ui",
+    "apps/site",
     "evals"
   ],
   "scripts": {

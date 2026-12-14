@@ -3,6 +3,7 @@
 .git
 .env*
 .verify
-apps
+apps/*
+!apps/site
 evals
 docs

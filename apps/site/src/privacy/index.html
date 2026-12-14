@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Traceline privacy policy</title>
+    <meta name="description" content="What Traceline reads, what it stores and for how long, who else processes it, and how to delete it.">
+    <!-- head -->
+  </head>
+  <body class="page">
+    <!-- header -->
+    <main id="main">
+      <section class="title" data-section="title">
+        <h1><span class="line"><span>Privacy</span></span></h1>
+        <p>Traceline reads tickets, documents and code to do its job. This page says what it keeps, for how long, and who else handles it. Last changed on 13 December 2026.</p>
+      </section>
+      <div class="policy" data-section="policy">
+        <section>
+          <h2>What it reads</h2>
+          <p>From Jira: the ticket under investigation, its comments, and tickets that might report the same problem. From Confluence: pages that match the problem, in the spaces an admin chose. From Bitbucket: merged pull requests, commits, their diffs and deployments in the connected workspace.</p>
+          <p>When a person starts an investigation, Traceline reads Jira and Confluence with that person's access. When one starts on its own, it uses the app's own access.</p>
+        </section>
+        <section>
+          <h2>What it stores</h2>
+          <ul>
+            <li>Merged changes: title, description, author name, email address and account ID, reviewers, changed files and the diff.</li>
+            <li>Investigations: the evidence that was used, the report, and the questions people asked about it.</li>
+            <li>Customer reports: the ticket key and a short description of the problem, used to spot several reports of the same thing.</li>
+            <li>Actions: what was done, when, and the account ID of the person who approved it.</li>
+            <li>Your settings, and short-lived access tokens from Atlassian. The tokens are encrypted.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>How long it keeps it</h2>
+          <p>Changes, investigations, customer reports and chat questions are deleted after 90 days. The record of actions and settings stays until you uninstall.</p>
+          <p>Uninstalling from Jira deletes the site's data from our database. Uninstalling from Bitbucket deletes the stored code changes. Whatever Traceline wrote into Jira, Confluence or Bitbucket stays there, under your control.</p>
+        </section>
+        <section>
+          <h2>Who else processes it</h2>
+          <ul>
+            <li><b>OpenAI</b> runs the AI models. Traceline sends it the ticket text, page excerpts and diffs an investigation needs, and asks it not to store the responses. Under its <a href="https://platform.openai.com/docs/guides/your-data">API data terms</a>, OpenAI does not train on this data by default and may keep it for up to 30 days to detect abuse.</li>
+            <li><b>Railway</b> hosts the Traceline server and database.</li>
+            <li><b>Langfuse</b> receives measurements for each AI call: which model ran, how long it took, how many tokens it used and what it cost. It does not receive your tickets, pages or code.</li>
+          </ul>
+          <p>We do not sell data, show ads or use your content to train models.</p>
+        </section>
+        <section>
+          <h2>How it is protected</h2>
+          <p>Connections are encrypted. Every request from Atlassian is checked against Atlassian's signature, and each site's data is kept apart from every other site's. The AI models can only read. Changes to your tickets and code are made by fixed rules, and the ones that act on an incident need a person's approval.</p>
+          <p>Two things happen without approval: Traceline comments on the ticket with its result, and it opens an incident or drafts a postmortem if an admin has set that up. Shadow mode turns the incidents and drafts off.</p>
+        </section>
+        <section>
+          <h2>Your choices</h2>
+          <p>An admin decides which projects, spaces and workspace Traceline can use. To see, correct or delete personal data held about you, contact us. This website sets no cookies and has no analytics.</p>
+          <!-- contact -->
+        </section>
+      </div>
+    </main>
+    <!-- footer -->
+  </body>
+</html>

@@ -1,0 +1,874 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "lenis/dist/lenis.css";
+
+/* Night wall, paper tags and one orange cord: the three materials in the photographs. */
+:root {
+  --night: #0a2a20;
+  --deep: #061d16;
+  --ink: #0b241b;
+  --paper: #e1e9dd;
+  --tag: #b4c8ad;
+  --cord: #ff6b35;
+  --soft: #3d574b;
+  --pad: clamp(1.25rem, 4vw, 4.5rem);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@view-transition {
+  navigation: auto;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--night);
+  color: var(--ink);
+  font:
+    400 1.0625rem / 1.55 "Archivo Variable",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+body {
+  background: var(--paper);
+  overflow-x: clip;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2 {
+  font-weight: 620;
+  font-stretch: 84%;
+  line-height: 0.94;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(2.6rem, 6vw, 6rem);
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 3px solid var(--cord);
+  outline-offset: 4px;
+}
+.line {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+  vertical-align: top;
+}
+.line > span {
+  display: inline-block;
+}
+/* SplitText cuts each line at its box, which is shorter than a g or a y. */
+.cut-mask {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+.skip {
+  position: absolute;
+  z-index: 9;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  color: var(--ink);
+  background: var(--cord);
+  translate: 0 -200%;
+}
+.skip:focus {
+  translate: 0 0;
+}
+
+/* Header */
+.top {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem var(--pad);
+  color: var(--paper);
+  view-transition-name: top;
+}
+.mark {
+  font-size: 1.35rem;
+  font-weight: 680;
+  font-stretch: 84%;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+nav a {
+  position: relative;
+  padding-block: 0.7rem;
+  text-decoration: none;
+}
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.45rem;
+  height: 2px;
+  background: var(--cord);
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 0.25s var(--out);
+}
+nav a[aria-current]::after {
+  scale: 1;
+  view-transition-name: here;
+}
+
+/* Buttons */
+.button {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  overflow: clip;
+  padding: 0.95rem 1.5rem;
+  border-radius: 3px;
+  color: var(--deep);
+  background: var(--cord);
+  font-weight: 620;
+  text-decoration: none;
+  transition: scale 0.12s var(--out);
+}
+.button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--paper);
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 0.3s var(--out);
+}
+.button:active {
+  scale: 0.97;
+}
+.text {
+  padding-block: 0.6rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  nav a:hover::after,
+  .button:hover::before {
+    scale: 1;
+    transform-origin: left;
+  }
+  .text:hover,
+  .foot a:hover,
+  .policy a:hover {
+    text-decoration-color: var(--cord);
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Hero: the headline sits under the cord in the photograph. */
+.hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 100svh;
+  overflow: clip;
+  color: var(--paper);
+  background: var(--night);
+}
+.hero picture {
+  position: absolute;
+  inset: 0;
+}
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 60%;
+}
+.hero-copy {
+  position: relative;
+  padding: 7rem var(--pad) clamp(2rem, 5vh, 4rem);
+}
+.hero h1 {
+  font-size: clamp(3.9rem, min(9.6vw, 17.5svh), 11.5rem);
+  line-height: 0.86;
+}
+.hero h1 .line {
+  display: block;
+}
+.hero-side {
+  max-width: 34rem;
+  margin-top: 1.75rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 799px) {
+  .hero {
+    align-content: space-between;
+  }
+  .hero-copy {
+    padding-block: 6.5rem 2rem;
+  }
+  .hero picture {
+    position: relative;
+    inset: auto;
+    order: 1;
+    height: max(72vw, 34svh);
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+  .hero img {
+    object-position: 50% 100%;
+  }
+}
+
+/* The timeline. Laid out in full here; main.ts pins it and tells it step by step. */
+.trace {
+  background: var(--paper);
+}
+.stage {
+  display: grid;
+  gap: clamp(2rem, 5vh, 4rem);
+  padding: clamp(4rem, 9vh, 7rem) var(--pad);
+}
+.axis-box {
+  position: relative;
+}
+.axis time {
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.axis b {
+  display: block;
+  font-weight: 560;
+  line-height: 1.25;
+}
+.axis span {
+  color: var(--soft);
+}
+.axis b {
+  color: var(--ink);
+}
+.axis i {
+  font-style: normal;
+  white-space: nowrap;
+}
+.told {
+  display: grid;
+  gap: 1.5rem;
+}
+.told strong {
+  font-weight: 640;
+}
+.note {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+@media (min-width: 800px) {
+  .stage {
+    min-height: 100svh;
+    align-content: space-between;
+  }
+  .axis {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    font-size: clamp(0.8rem, 1.05vw, 1.05rem);
+    line-height: 1.35;
+  }
+  .axis li {
+    position: relative;
+    height: 17rem;
+    padding-right: 1.1rem;
+  }
+  .axis li > * {
+    display: block;
+  }
+  .axis .change {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: calc(8.5rem + 1.4rem);
+  }
+  .axis .signal {
+    padding-top: calc(8.5rem + 1.4rem);
+  }
+  .axis li::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: calc(50% - 7px);
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .axis .suspect::before {
+    border-color: var(--cord);
+    background: var(--cord);
+  }
+  .axis-box::before,
+  .axis-box .cord {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--tag);
+  }
+  .axis-box .cord {
+    z-index: 1;
+    top: calc(50% - 2px);
+    height: 4px;
+    background: var(--cord);
+    clip-path: inset(0 12.5% 0 25%);
+  }
+  .told {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .told-live .told {
+    grid-template-columns: minmax(0, 44rem);
+  }
+  .told-live .told li {
+    grid-area: 1 / 1;
+    font-size: clamp(1.35rem, 2.1vw, 2.1rem);
+    line-height: 1.25;
+  }
+}
+@media (max-width: 799px) {
+  .axis li {
+    position: relative;
+    padding: 0 0 1.5rem 2rem;
+  }
+  .axis li > * {
+    display: block;
+  }
+  .axis li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0.35rem;
+    left: 0;
+    width: 13px;
+    height: 13px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .axis .suspect::before {
+    border-color: var(--cord);
+    background: var(--cord);
+  }
+  .axis li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0.8rem;
+    bottom: -0.6rem;
+    left: 5px;
+    width: 3px;
+    background: var(--tag);
+  }
+  .axis .suspect::after,
+  .axis .suspect ~ li::after {
+    background: var(--cord);
+    scale: 1 var(--drawn, 1);
+    transform-origin: top;
+  }
+}
+
+/* What it reads */
+.reads {
+  display: grid;
+  gap: 3rem;
+  color: var(--paper);
+  background: var(--night);
+}
+.reads figure {
+  overflow: clip;
+}
+.reads img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reads > div {
+  padding: 0 var(--pad) 5rem;
+}
+.reads h2 {
+  font-size: clamp(2.4rem, 4.6vw, 4.8rem);
+}
+.reads dl {
+  display: grid;
+  gap: 2.25rem;
+  margin-top: 3.5rem;
+}
+.reads dt {
+  font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+  font-weight: 600;
+  font-stretch: 84%;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.reads dd {
+  max-width: 34rem;
+  margin: 0.4rem 0 0;
+  color: var(--tag);
+}
+@media (min-width: 800px) {
+  .reads {
+    grid-template-columns: 5fr 6fr;
+    gap: clamp(2rem, 5vw, 6rem);
+  }
+  .reads figure {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .reads > div {
+    padding: 20vh var(--pad) 22vh 0;
+  }
+  .reads dl {
+    gap: 13vh;
+    margin-top: 16vh;
+  }
+}
+
+/* The report */
+.report {
+  display: grid;
+  gap: 4rem;
+  padding: clamp(5rem, 14vh, 9rem) var(--pad);
+}
+.report header p {
+  max-width: 30rem;
+  margin-top: 1.5rem;
+  font-size: 1.2rem;
+}
+.sheet > div {
+  overflow: clip;
+  background: #fff;
+  box-shadow: 0 30px 60px -34px rgb(6 29 22 / 0.5);
+}
+.sheet figcaption {
+  max-width: 26rem;
+  margin-top: 1rem;
+  color: var(--soft);
+}
+.tested {
+  max-width: 36rem;
+}
+@media (min-width: 800px) {
+  .report {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0 1.5rem;
+  }
+  .report header {
+    grid-area: 1 / 1 / 2 / 6;
+  }
+  .sheet.one {
+    grid-area: 1 / 6 / 2 / 13;
+  }
+  .sheet.one figcaption {
+    margin-left: calc(100% / 7 + 1.5rem);
+  }
+  .sheet.two {
+    grid-area: 2 / 1 / 3 / 7;
+    z-index: 1;
+  }
+  .tested {
+    grid-area: 2 / 8 / 3 / 13;
+    align-self: end;
+    font-size: 1.15rem;
+  }
+}
+
+/* What people can do */
+.acts {
+  padding: clamp(5rem, 14vh, 9rem) var(--pad);
+  color: var(--paper);
+  background: var(--deep);
+}
+.acts ul {
+  margin: clamp(2.5rem, 7vh, 5rem) 0 3rem;
+}
+.acts li {
+  position: relative;
+  display: grid;
+  gap: 0.25rem 2rem;
+  align-items: baseline;
+  padding: 1.1rem 0 1.2rem;
+}
+.acts li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--cord);
+  scale: var(--pull, 1) 1;
+  transform-origin: left;
+}
+.acts b {
+  font-size: clamp(1.9rem, 4vw, 4rem);
+  font-weight: 600;
+  font-stretch: 84%;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  transition: translate 0.3s var(--out);
+}
+.acts span {
+  color: var(--tag);
+}
+.acts > p {
+  max-width: 38rem;
+  font-size: 1.25rem;
+}
+@media (min-width: 800px) {
+  .acts li {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .acts li:hover b {
+    translate: 0.8rem 0;
+  }
+}
+
+.early {
+  padding: clamp(5rem, 20vh, 12rem) var(--pad);
+  color: var(--deep);
+  background: var(--cord);
+}
+.early p {
+  max-width: 21em;
+  font-size: clamp(1.9rem, 4.3vw, 4.4rem);
+  font-weight: 560;
+  font-stretch: 84%;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+}
+
+.close {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 100svh;
+  overflow: clip;
+  color: var(--paper);
+  background: var(--night);
+}
+.close img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 50%;
+}
+.close > div {
+  position: relative;
+  padding: var(--pad);
+}
+.close h2 {
+  max-width: 6em;
+  margin-bottom: 2rem;
+  font-size: clamp(3.4rem, 8.4vw, 9.5rem);
+  line-height: 0.88;
+}
+
+/* Footer */
+.foot {
+  position: relative;
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: baseline;
+  padding: 3.5rem var(--pad);
+  color: var(--paper);
+  background: var(--deep);
+}
+.foot p {
+  max-width: 40rem;
+  color: var(--tag);
+  font-size: 0.95rem;
+}
+.foot .cord {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--cord);
+  transform-origin: left;
+}
+@media (min-width: 800px) {
+  .foot {
+    grid-template-columns: auto auto 1fr;
+  }
+  .foot p {
+    justify-self: end;
+  }
+}
+
+/* Setup, support and privacy */
+.title {
+  display: grid;
+  gap: 1.75rem;
+  align-content: end;
+  min-height: 62svh;
+  padding: 8rem var(--pad) clamp(2.5rem, 6vh, 4.5rem);
+  color: var(--paper);
+  background: var(--night);
+}
+.title h1 {
+  font-size: clamp(3.4rem, 11vw, 12rem);
+  line-height: 0.88;
+}
+.title p {
+  max-width: 38rem;
+  font-size: 1.2rem;
+}
+.steps {
+  --at: clamp(1.25rem, 22vw, 24rem);
+  position: relative;
+  counter-reset: step;
+  padding: clamp(4rem, 12vh, 8rem) var(--pad);
+}
+.steps li {
+  position: relative;
+  max-width: calc(var(--at) + 42rem);
+  padding: 0 0 clamp(3.5rem, 10vh, 6rem) calc(var(--at) + 2.5rem);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -0.14em;
+  left: 0;
+  color: var(--ink);
+  font-size: clamp(4rem, 12vw, 11rem);
+  font-weight: 620;
+  font-stretch: 84%;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.steps li::after {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: -0.5rem;
+  left: var(--at);
+  width: 4px;
+  background: var(--cord);
+  scale: 1 var(--drawn, 1);
+  transform-origin: top;
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps h2 {
+  margin-bottom: 1.1rem;
+  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  line-height: 1;
+}
+.steps p + p {
+  margin-top: 1rem;
+}
+@media (max-width: 799px) {
+  .steps {
+    --at: 0rem;
+  }
+  .steps li {
+    padding-left: 1.75rem;
+  }
+  .steps li::before {
+    position: static;
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 3.4rem;
+  }
+}
+.after {
+  padding: clamp(4rem, 12vh, 7rem) var(--pad);
+  background: var(--tag);
+}
+.after p {
+  max-width: 38rem;
+  margin: 1.25rem 0 1.75rem;
+  font-size: 1.2rem;
+}
+
+.answers {
+  padding: clamp(3rem, 10vh, 6rem) var(--pad);
+}
+.answers details {
+  interpolate-size: allow-keywords;
+  border-bottom: 2px solid var(--tag);
+}
+.answers summary {
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 1.4rem 0;
+  font-size: clamp(1.35rem, 2.6vw, 2.5rem);
+  font-weight: 600;
+  font-stretch: 84%;
+  letter-spacing: -0.018em;
+  line-height: 1.12;
+  cursor: pointer;
+  list-style: none;
+}
+.answers summary::-webkit-details-marker {
+  display: none;
+}
+.answers summary::after {
+  content: "";
+  flex: none;
+  width: 1.6rem;
+  height: 4px;
+  background: var(--cord);
+  rotate: 90deg;
+  transition: rotate 0.3s var(--out);
+}
+.answers details[open] summary::after {
+  rotate: 0deg;
+}
+.answers details > div {
+  max-width: 44rem;
+  padding-bottom: 1.75rem;
+}
+.answers p + p {
+  margin-top: 1rem;
+}
+.answers details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 0.3s var(--out),
+    opacity 0.2s,
+    content-visibility 0.3s allow-discrete;
+}
+.answers details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+.policy {
+  padding: clamp(3rem, 10vh, 6rem) var(--pad);
+}
+.policy section {
+  position: relative;
+  display: grid;
+  column-gap: 4rem;
+  padding-block: 2.5rem;
+}
+.policy section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--tag);
+  scale: var(--pull, 1) 1;
+  transform-origin: left;
+}
+.policy h2 {
+  font-size: clamp(1.7rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+.policy p,
+.policy ul {
+  max-width: 44rem;
+}
+.policy section > * + * {
+  margin-top: 1rem;
+}
+.policy li {
+  padding-left: 1.4rem;
+  text-indent: -1.4rem;
+}
+.policy li::before {
+  content: "";
+  display: inline-block;
+  width: 0.8rem;
+  height: 3px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  background: var(--cord);
+}
+.policy li + li {
+  margin-top: 0.6rem;
+}
+@media (min-width: 800px) {
+  .policy section {
+    grid-template-columns: 4fr 8fr;
+  }
+  .policy section > h2 + * {
+    margin-top: 0;
+  }
+  .policy section > * {
+    grid-column: 2;
+  }
+  .policy h2 {
+    grid-area: 1 / 1 / span 9 / 2;
+  }
+}
+
+/* Between pages the new page is pulled in from the right, along the cord. */
+::view-transition-old(root) {
+  animation: leave 0.35s var(--out) both;
+}
+::view-transition-new(root) {
+  animation: pull 0.55s var(--expo) both;
+}
+@keyframes leave {
+  to {
+    translate: -6% 0;
+  }
+}
+@keyframes pull {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

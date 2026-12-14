@@ -1,9 +1,11 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { compress } from "hono/compress";
+import { secureHeaders } from "hono/secure-headers";
 import { ZodError } from "zod";
 import { a2a } from "./a2a/router.ts";
 import { ApiError } from "./atlassian/http.ts";
@@ -52,9 +54,24 @@ export function createApp() {
   app.route("/bitbucket/events", bitbucketEvents);
   app.route("/bitbucket/page", workspacePage);
 
-  if (existsSync(PUBLIC)) app.use(serveStatic({ root: PUBLIC }));
+  if (existsSync(PUBLIC)) {
+    app.use(compress());
+    app.use(secureHeaders({ xFrameOptions: "DENY", referrerPolicy: "strict-origin-when-cross-origin" }));
+    app.use(
+      serveStatic({
+        root: PUBLIC,
+        // File names under /assets carry a hash of their content, so a browser never needs to ask twice.
+        onFound: (path, c) =>
+          c.header("Cache-Control", path.includes("/assets/") ? "public, max-age=31536000, immutable" : "no-cache"),
+      }),
+    );
+  }
 
-  app.notFound((c) => c.json({ error: "Not found" }, 404));
+  const missing = resolve(PUBLIC, "404.html");
+  const page = existsSync(missing) ? readFileSync(missing, "utf8") : undefined;
+  app.notFound((c) =>
+    page && c.req.header("accept")?.includes("text/html") ? c.html(page, 404) : c.json({ error: "Not found" }, 404),
+  );
   app.onError((error, c) => {
     if (error instanceof UserError) return c.json({ error: error.message }, error.status);
     if (error instanceof TokenUnavailableError) return c.json({ error: error.message }, 409);

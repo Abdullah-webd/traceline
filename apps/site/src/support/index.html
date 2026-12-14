@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Traceline support</title>
+    <meta name="description" content="Fixes for common Traceline problems, and how to get help.">
+    <!-- head -->
+  </head>
+  <body class="page">
+    <!-- header -->
+    <main id="main">
+      <section class="title" data-section="title">
+        <h1><span class="line"><span>Support</span></span></h1>
+        <p>Start with the question that sounds like yours.</p>
+      </section>
+      <section class="answers" data-section="answers">
+        <details open>
+          <summary>The report says Bitbucket is not connected</summary>
+          <div><p>The two Traceline apps have not been joined yet. In Bitbucket, open the workspace settings, then Traceline, and create a code. In Jira, open Apps, then Traceline, and paste it under Bitbucket.</p></div>
+        </details>
+        <details>
+          <summary>New incidents are not investigated on their own</summary>
+          <div><p>Check the Traceline settings in Jira. The ticket has to be in one of your incident projects and match the priorities and ticket types you chose. With no incident projects selected, nothing starts by itself. Assigning a ticket to Traceline always works.</p></div>
+        </details>
+        <details>
+          <summary>It did not find the change we know caused the problem</summary>
+          <div>
+            <p>Traceline only looks at code merged before the problem began, within the window set in Jira. The default is 72 hours. Use a longer window if your releases go out long after merging.</p>
+            <p>Also check that the repository is in the connected workspace. If your team calls a service something other than its repository name, add that name under Service names. Then choose Investigate again on the ticket.</p>
+          </div>
+        </details>
+        <details>
+          <summary>It will not open a revert</summary>
+          <div><p>Either the same files changed again after the suspect change, so undoing it could remove newer work, or you do not have write access to that repository in Bitbucket. In the first case, use the hotfix ticket instead.</p></div>
+        </details>
+        <details>
+          <summary>An investigation was refused because of the budget</summary>
+          <div><p>The site has used its daily AI budget. A Jira admin can raise it in the Traceline settings under Limits. Otherwise investigations start again once older ones are more than 24 hours old.</p></div>
+        </details>
+        <details>
+          <summary>Who can see a report?</summary>
+          <div><p>Anyone who can open the Jira ticket. In service projects the comment Traceline leaves is internal, so customers do not see it. Customers only see a status update that someone on your team has read and posted.</p></div>
+        </details>
+        <details>
+          <summary>How do I remove Traceline?</summary>
+          <div><p>Uninstall it in Jira, and in Bitbucket if you use it there. Each app deletes its data from our database when you uninstall it. Comments, tickets, pages and pull requests it created stay in your Atlassian products.</p></div>
+        </details>
+      </section>
+      <section class="after" data-section="after">
+        <h2>Still stuck?</h2>
+        <!-- contact -->
+      </section>
+    </main>
+    <!-- footer -->
+  </body>
+</html>

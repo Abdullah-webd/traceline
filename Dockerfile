@@ -3,8 +3,9 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages packages
 COPY services services
-RUN npm ci --workspace @traceline/engine --include-workspace-root
-RUN npm run build --workspace @traceline/engine
+COPY apps/site apps/site
+RUN npm ci --workspace @traceline/engine --workspace @traceline/site --include-workspace-root
+RUN npm run build --workspace @traceline/engine --workspace @traceline/site
 RUN npm prune --omit=dev --workspace @traceline/engine --include-workspace-root
 
 FROM node:24-slim

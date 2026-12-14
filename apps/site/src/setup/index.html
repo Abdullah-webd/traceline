@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Set up Traceline</title>
+    <meta name="description" content="Install Traceline in Jira, Confluence and Bitbucket, choose which tickets it watches, and run a first investigation.">
+    <!-- head -->
+  </head>
+  <body class="page">
+    <!-- header -->
+    <main id="main">
+      <section class="title" data-section="title">
+        <h1><span class="line"><span>Set up Traceline</span></span></h1>
+        <p>You need to be an admin of your Jira site and your Bitbucket workspace. It takes about ten minutes. Traceline is in private testing, so you install it from the links you were sent.</p>
+      </section>
+      <ol class="steps" data-section="steps">
+        <li>
+          <h2>Install it in Jira and Confluence</h2>
+          <p>Open the Jira link, choose your site and approve the permissions. Then do the same for Confluence on the same site. Confluence is optional. Without it, Traceline cannot read past postmortems or draft new ones.</p>
+        </li>
+        <li>
+          <h2>Install it in Bitbucket</h2>
+          <p>Traceline for Bitbucket is a separate app, because Atlassian keeps the two apart. Choose the workspace that holds your code. It loads the last 30 days of merged changes, then records new ones as they merge.</p>
+        </li>
+        <li>
+          <h2>Check that the two are connected</h2>
+          <p>If the same person installed both apps, they connect on their own. If not, open <b>Traceline</b> in the Bitbucket workspace settings and create a code. A Jira admin pastes it in Jira under <b>Apps</b>, <b>Traceline</b>. The code works once.</p>
+        </li>
+        <li>
+          <h2>Choose what it watches</h2>
+          <p>In the same Jira settings, pick your incident projects and priorities. New tickets that match are investigated without anyone asking. Pick your support projects too, and set how many matching reports should open an incident.</p>
+          <p>Not ready to let it act? Turn on <b>Shadow mode</b>. It investigates as usual but changes nothing.</p>
+        </li>
+        <li>
+          <h2>Try it on a ticket</h2>
+          <p>Open an incident in Jira and assign it to <b>Traceline</b>, or open the Traceline panel on the ticket and choose <b>Investigate this ticket</b>. Most investigations finish in under a minute. You can ask follow-up questions in Rovo chat.</p>
+          <p>The clearer the ticket, the better the answer. An error code, the name of the service and the time it started help the most.</p>
+        </li>
+      </ol>
+      <section class="after" data-section="after">
+        <h2>Something not working?</h2>
+        <p>The support page covers the usual causes.</p>
+        <a class="button" href="/support/">Open support</a>
+      </section>
+    </main>
+    <!-- footer -->
+  </body>
+</html>

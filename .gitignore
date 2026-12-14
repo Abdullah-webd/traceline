@@ -12,5 +12,7 @@ coverage/
 evals/.results/
 evals/seeder/src/world.json
 apps/*/static/
+# Built from apps/site
+services/engine/public/
 test-results/
 playwright-report/

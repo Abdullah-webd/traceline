@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Traceline: find the code change behind an incident</title>
+    <meta name="description" content="Traceline works inside Jira. When something breaks, it reads the code merged beforehand, past postmortems and customer tickets, and names the change that most likely caused it.">
+    <!-- head -->
+    <link rel="preload" as="image" href="/img/hero-tall.webp" media="(max-width: 799px)" fetchpriority="high">
+  </head>
+  <body class="home">
+    <!-- header -->
+    <main id="main">
+      <section class="hero" data-section="hero">
+        <picture>
+          <source media="(max-width: 799px)" srcset="/img/hero-tall.webp" width="880" height="1168">
+          <img src="/img/hero.webp" srcset="/img/hero-1400.webp 1400w, /img/hero.webp 2400w" sizes="100vw" width="2400" height="1344" fetchpriority="high" alt="A phone lit up on a bedside table at night. A taut orange cord runs from it, across the wall and out of view.">
+        </picture>
+        <div class="hero-copy">
+          <h1><span class="line"><span>Find the</span></span> <span class="line"><span>change that</span></span> <span class="line"><span>broke it</span></span></h1>
+          <div class="hero-side">
+            <p>When something breaks, assign the Jira ticket to Traceline. It reads the code merged beforehand, your past postmortems and your customers' reports, then names the pull request to look at first.</p>
+            <p class="links"><a class="button" href="/setup/">Set up Traceline</a> <a class="text" href="#trace">See one investigation</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="trace" id="trace" data-section="trace" aria-labelledby="trace-title">
+        <div class="stage">
+          <h2 id="trace-title">One ticket, traced back</h2>
+          <div class="axis-box">
+          <span class="cord" aria-hidden="true"></span>
+          <ol class="axis">
+            <li class="change" data-e="126"><time>00:09</time><span>PR #126 <i>auth-gateway</i> <b>Clean up CORS origins</b></span></li>
+            <li class="change" data-e="101"><time>09:20</time><span>PR #101 <i>payments-api</i> <b>Raise card token cache TTL</b></span></li>
+            <li class="change suspect" data-e="102"><time>11:20</time><span>PR #102 <i>payments-api</i> <b>Simplify chargeCard</b></span></li>
+            <li class="change" data-e="106"><time>13:32</time><span>PR #106 <i>payments-api</i> <b>Log the provider error code</b></span></li>
+            <li class="signal" data-e="t0"><time>13:50</time><span>First sign <b>Card payments start failing</b></span></li>
+            <li class="signal" data-e="s1"><time>14:25</time><span>SUP-1 <b>My saved card is declined at checkout</b></span></li>
+            <li class="signal" data-e="s2"><time>14:29</time><span>SUP-2 <b>Cannot pay with the card on my account</b></span></li>
+            <li class="signal" data-e="ops"><time>14:30</time><span>OPS-1 <b>Card payments failing with CARD_TOKEN_EXPIRED</b></span></li>
+          </ol>
+          </div>
+          <ol class="told">
+            <li><strong>14:30, a ticket opens.</strong> About a third of card payments are being declined. Nobody knows why yet.</li>
+            <li><strong>It finds who else is hit.</strong> Two customers reported the same thing minutes earlier. Both have saved cards. New cards still work.</li>
+            <li><strong>It works out when it really began.</strong> Payments started failing at 13:50, forty minutes before the ticket. Only code merged before then can be the cause.</li>
+            <li><strong>It reads the code merged before that.</strong> Twelve changes went in over three days. Traceline opens the ones that could produce this error.</li>
+            <li><strong>It names one.</strong> PR #102 removed the few lines that replaced an expired card token and tried again. A postmortem from March already has the fix.</li>
+          </ol>
+          <p class="note">An investigation in our test shop. It took 28 seconds.</p>
+        </div>
+      </section>
+
+      <section class="reads" data-section="reads" aria-labelledby="reads-title">
+        <figure><img src="/img/objects.webp" width="896" height="1120" loading="lazy" alt="A parcel, a receipt, a card, a notebook and a key on a green table, joined by one orange cord."></figure>
+        <div>
+          <h2 id="reads-title">The answer is usually written down somewhere</h2>
+          <dl>
+            <div><dt>Merged code</dt><dd>Pull requests and their diffs from Bitbucket, recorded as they merge, with deployments when you use Bitbucket Pipelines.</dd></div>
+            <div><dt>Customer tickets</dt><dd>Reports of the same problem in your support projects, even when people describe it differently.</dd></div>
+            <div><dt>Postmortems and runbooks</dt><dd>The Confluence page from last time, and what fixed it.</dd></div>
+            <div><dt>Who wrote it</dt><dd>The author and reviewers of the change, so the right person gets the ticket.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="report" data-section="report" aria-labelledby="report-title">
+        <header>
+          <h2 id="report-title">An answer you can check</h2>
+          <p>The report sits on the Jira ticket. Every reason links to the pull request, ticket or page it came from.</p>
+        </header>
+        <figure class="sheet one"><div><img src="/img/answer.webp" width="1360" height="1244" loading="lazy" alt="Traceline report. High confidence: PR #102 removed recovery for expired card tokens. Below it, a timeline from the merged changes to the first sign of the problem and the customer tickets."></div><figcaption>The suspect comes first, with the time between the merge and the first failure.</figcaption></figure>
+        <figure class="sheet two"><div><img src="/img/why.webp" width="1360" height="1376" loading="lazy" alt="Traceline report. Why this is the likely cause, with the removed lines of code, what speaks against it, and what worked last time."></div><figcaption>It quotes the lines that matter, and says what speaks against its own answer.</figcaption></figure>
+        <p class="tested">We test Traceline on 30 staged incidents where the cause is known. In the latest run it handled all 30 correctly, including four where no code was to blame. We wrote those incidents ourselves, and real ones are messier, so read the evidence before you act.</p>
+      </section>
+
+      <section class="acts" data-section="acts" aria-labelledby="acts-title">
+        <h2 id="acts-title">You decide what happens next</h2>
+        <ul>
+          <li><b>Open a revert</b><span>A pull request that undoes the change, ready for review.</span></li>
+          <li><b>Hand over a hotfix</b><span>A ticket with the evidence, assigned to the author.</span></li>
+          <li><b>Link the reports</b><span>Every matching customer ticket, tied to the incident.</span></li>
+          <li><b>Tell customers</b><span>One message you can edit first, posted on each ticket.</span></li>
+          <li><b>Draft the postmortem</b><span>Timeline, cause and fix, saved to Confluence as a draft.</span></li>
+        </ul>
+        <p>Each one shows you exactly what it will do and waits for your click. Traceline never merges code.</p>
+      </section>
+
+      <section class="early" data-section="early">
+        <p>Sometimes customers notice first. When several of them describe the same problem within a few minutes, Traceline opens the incident, links their tickets and starts looking before anyone is paged.</p>
+      </section>
+
+      <section class="close" data-section="close">
+        <img src="/img/tags.webp" srcset="/img/tags-1000.webp 1000w, /img/tags.webp 2400w" sizes="100vw" width="2400" height="1344" loading="lazy" alt="A long row of identical paper tags on a rail. An orange cord pulls one of them out of line.">
+        <div>
+          <h2>It was one of these</h2>
+          <a class="button" href="/setup/">Set up Traceline</a>
+        </div>
+      </section>
+    </main>
+    <!-- footer -->
+  </body>
+</html>
