@@ -232,7 +232,7 @@ async function runTool(definition: Tool | undefined, name: string, rawArgs: stri
         return output.slice(0, 24_000);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        span.update({ level: "WARNING", statusMessage: message });
+        span.update({ level: "WARNING", statusMessage: error instanceof Error ? error.name : "Error" });
         return `Error: ${message.slice(0, 400)}. Try a different query, or answer with what you have.`;
       }
     },

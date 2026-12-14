@@ -25,6 +25,11 @@ const Env = z.object({
   LANGFUSE_PUBLIC_KEY: z.string().optional(),
   LANGFUSE_SECRET_KEY: z.string().optional(),
   LANGFUSE_BASE_URL: z.string().optional(),
+  /** Off unless set to "true": traces then include ticket text, pages and code. */
+  TRACE_CONTENT: z
+    .string()
+    .optional()
+    .transform((value) => value === "true"),
 });
 export type Env = z.infer<typeof Env>;
 

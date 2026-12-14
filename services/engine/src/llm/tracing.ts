@@ -5,8 +5,11 @@ import { log } from "../lib/log.ts";
 
 let sdk: NodeSDK | undefined;
 
+/** Measurements leave this server, customer content does not. Set TRACE_CONTENT=true to debug with your own data. */
+export const hideContent = ({ data }: { data: unknown }) => (typeof data === "number" ? data : "[not recorded]");
+
 export function startTracing(): void {
-  const { LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL, NODE_ENV } = env();
+  const { LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL, NODE_ENV, TRACE_CONTENT } = env();
   if (!LANGFUSE_PUBLIC_KEY || !LANGFUSE_SECRET_KEY) {
     log.warn("Langfuse keys missing: LLM calls will not be traced");
     return;
@@ -19,6 +22,7 @@ export function startTracing(): void {
         secretKey: LANGFUSE_SECRET_KEY,
         ...(LANGFUSE_BASE_URL ? { baseUrl: LANGFUSE_BASE_URL } : {}),
         environment: NODE_ENV,
+        ...(TRACE_CONTENT ? {} : { mask: hideContent }),
       }),
     ],
   });
