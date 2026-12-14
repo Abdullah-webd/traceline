@@ -88,7 +88,7 @@ function home(pinned: boolean, wide: boolean) {
   // The row being read is at full strength, the ones waiting are not.
   for (const row of all(".reads dl > div"))
     gsap.from(row, {
-      opacity: 0.3,
+      opacity: 0.65,
       x: wide ? 48 : 0,
       ease: "none",
       scrollTrigger: { trigger: row, start: "top 92%", end: "top 62%", scrub: true },
@@ -123,12 +123,15 @@ function home(pinned: boolean, wide: boolean) {
       .from(row.children, { xPercent: -8, autoAlpha: 0, stagger: 0.08 }, 0.1);
   }
 
+  // Waiting words stay dark enough to read, and the paragraph is still one sentence to a screen reader.
   SplitText.create(".early p", {
     type: "words",
+    tag: "span",
+    aria: "none",
     autoSplit: true,
     onSplit: (self) =>
       gsap.from(self.words, {
-        opacity: 0.22,
+        opacity: 0.62,
         stagger: 0.1,
         ease: "none",
         scrollTrigger: { trigger: ".early", start: "top 60%", end: "bottom 75%", scrub: true },
