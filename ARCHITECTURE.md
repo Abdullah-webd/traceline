@@ -1,6 +1,6 @@
 # Traceline: architecture
 
-> Status: v1 · approved 2026-12-10
+> Status: v1, approved 2026-12-10 and built. Updated 2026-12-13 to match the code.
 > Codegeist 2026 · category: **Apps for Software Teams** · research: [docs/research.md](docs/research.md)
 
 ## 1. Overview
@@ -80,7 +80,7 @@
 **Functional:**
 - **F1** Assigning a work item to Traceline, or @mentioning it, starts an investigation. Status streams into the Jira agent panel within 3 s.
 - **F2** A new issue matching the configured trigger (project + priority/type filter) is auto-assigned to Traceline.
-- **F3** When ≥ N tickets with the same symptom signature arrive in the window, Traceline creates one incident issue, links the reports and assigns the incident to itself.
+- **F3** When ≥ N tickets with the same symptom signature arrive in the window, Traceline creates one incident issue, links the reports and investigates the incident.
 - **F4** The investigation collects evidence from:
   - (a) changes merged or deployed in the lookback window before the incident's first signal;
   - (b) Confluence postmortems and runbooks;
@@ -166,30 +166,27 @@ flowchart LR
 
 ## 6. Components
 
-### 6.1 Forge app A: `traceline-jira` (installed on the Jira site, plus Confluence; see Spike S2)
-- **`rovo:agentConnector` "Traceline"**: A2A 1.0, `streaming: true`, `appUserToken` and `appSystemToken` enabled, endpoint pointing at the engine.
-- **`trigger`** on `avi:jira:created:issue` and `avi:jira:updated:issue`. Sends issue events to the engine (Forge Remote) for:
-  - auto-assignment (F2);
-  - spike detection (F3);
-  - recording incident timestamps.
-- **`jira:issuePanel` "Incident investigation"** (Custom UI): renders the dossier from the issue entity property and fires actions. Its resolver also calls **Teamwork Graph** `requestTeamworkGraph` as the user, using ready-made queries for linked PRs and deployments. The result goes to the engine as extra evidence and is shown in the panel.
-- **`rovo:mcp` "Traceline"** plus `action` modules (F11), backed by Forge functions that call the engine through Forge Remote.
-- **`jira:adminPage`** (`useAsConfig`): watched projects, trigger filters, spike thresholds, repo↔service map, shadow mode, comment policy. Signs the `installationId` and sends it to the engine.
-- **`avi:forge:installed:app`** trigger: registers the tenant (cloudId, base URL) with the engine.
+### 6.1 Jira app, `apps/jira` (installed in Jira and in Confluence)
+- **`rovo:agentConnector`**: A2A 1.0 with streaming. The endpoint points at the engine and passes the user and app tokens.
+- **`trigger`** on issue created and updated: auto-investigation, customer reports, assignments made by automation, and resolution.
+- **`jira:issuePanel`**: live progress, the report, the five actions and their previews. It also asks **Teamwork Graph** for the pull requests, deployments and commits linked to the ticket, as the person viewing it.
+- **`jira:adminPage`**: projects, priorities, spike rules, Confluence spaces, service names, shadow mode and budget.
+- **`rovo:mcp`** with five tools (F11), served by the engine.
+- **`jira:entityProperty`**: makes confidence, service and suspect searchable in JQL.
 
-### 6.2 Forge app B: `traceline-bitbucket` (installed on the Bitbucket workspace)
-Two apps because one Forge app reportedly can't hold both Bitbucket workspace and Jira site scopes (research §3).
-- **Triggers** on PR fulfilled (merged) and repo push. On each event it collects PR metadata, the merge commit, changed files and the **diff** (`requestBitbucket` as the app), and posts them to the engine's change index. Diffs are captured at merge time, so investigations never need Bitbucket tokens on demand.
-- **Deployment events** (Bitbucket Pipelines deployments), when available, are recorded as a "deployed to env X at T" change event.
-- **Repository page "Traceline revert"**: the human-in-the-loop page for revert PRs. The Jira panel deep-links here with a signed action ID. The user reviews the revert preview and clicks Confirm. The app then creates branch `traceline/revert-<pr>` and opens a PR. It **never merges**.
-- Linking app B to tenant A: the admin page in A generates a one-time link code that the B config page accepts. The engine joins them by workspace UUID and cloudId.
+Jira and Confluence each give the app its own installation, with its own token. The engine stores both against one site.
+
+### 6.2 Bitbucket app, `apps/bitbucket` (installed in the workspace)
+One Forge app cannot hold both Bitbucket and Jira scopes (spike S1), so this is a second app.
+- **Triggers** on pull request merged, push and deployment completed. The event names the change and the engine fetches its diff with the app token. An hourly reconcile picks up anything an event missed. The first run loads 30 days.
+- **Workspace settings page**: connection status, and the one-time code that connects it to a Jira site. When the same person installed both apps, they connect without a code.
+- Reverts are confirmed in the Jira panel, not here. The engine makes the branch and pull request with the app token, after checking that the person has write access to the repository. It **never merges**.
 
 ### 6.3 Traceline engine (Railway)
 - **Transport:**
-  - `/a2a/json-rpc` handles `SendMessage`, `SendStreamingMessage`, `GetTask`, `SubscribeToTask` and `CancelTask`.
-  - `/forge/*` serves Forge Remote endpoints (events, actions, config).
-  - `/bitbucket/*` receives change ingestion.
-  - FIT/JWKS verification middleware runs on every route.
+  - `/jira/a2a` handles the A2A methods. `/jira/events`, `/jira/panel`, `/jira/admin` and `/jira/mcp` serve the rest of the Jira app.
+  - `/bitbucket/events` and `/bitbucket/page` serve the Bitbucket app.
+  - Every one of these verifies the Forge token (FIT) against Atlassian's keys. Only `/health` and the website are public.
 - **Task manager:** maps A2A tasks and contexts to investigations. Enforces one active task per context. Keeps tasks readable for ≥ 1 h after completion (required by Jira). Streams status events from the investigation event bus (Postgres `LISTEN/NOTIFY`).
 - **Spike detector:**
   1. Each new support ticket gets a symptom signature from `gpt-6-luna` (structured output: `service`, `symptom`, `error_signature`, `customer_impact`).
@@ -261,7 +258,7 @@ flowchart TD
 - **Prompt injection:** ticket text, comments, diffs and Confluence pages are untrusted. They are wrapped in delimited data blocks, and the system prompt says to treat them as data. Because LLMs have no write tools, an injection can at worst distort a dossier, which the verifier and the human review catch.
 - **Time bound:** tools filter by `before = T0 + grace`.
 - **Budgets:** max 12 tool calls per worker, max 3 synthesis rounds, $1.00 cost cap per investigation (tracked from `usage`), 4-minute wall clock.
-- **Output:** dossier schema validation; links checked against the evidence store; PII (emails, phone numbers) redacted in customer-facing status drafts.
+- **Output:** dossier schema validation; links checked against the evidence store; a person reads and can edit every customer-facing status update before it is posted.
 
 **Human in the loop:** every action button opens a confirm step showing exactly what will happen (diff preview, ticket fields, comment text). Shadow mode turns all actions into recorded suggestions.
 
@@ -304,25 +301,25 @@ erDiagram
   - GIN on `change_event.search`;
   - `investigation(tenant_id, issue_key)`;
   - unique `action(idempotency_key)`.
-- Retention: diffs and evidence 90 days; audit 1 year; all tenant data deleted on uninstall (`preUninstall` trigger).
+- Retention: diffs and evidence 90 days; the action log until uninstall; all tenant data deleted on uninstall (`preUninstall` trigger).
 - Migrations: Drizzle Kit, run on deploy.
 
 ## 9. API design
 
-- **A2A** (`POST /a2a/json-rpc`): A2A 1.0 JSON-RPC methods, SSE for streaming. Error codes per spec; `-32004` when subscribing to a finished task.
-- **Forge Remote endpoints** (FIT-verified):
-  - `POST /forge/events/issue`: issue created/updated.
-  - `POST /forge/installed`: tenant registration.
-  - `POST /forge/config`: read/write config.
-  - `POST /forge/actions/:type`: confirmed action.
-  - `POST /forge/mcp/:tool`: MCP tool backends.
-  - `POST /forge/twg-evidence`: TWG results pushed from the panel resolver.
-- **Bitbucket ingestion** (FIT-verified, app B): `POST /bitbucket/change` (PR merged, push, deploy).
-- **Dossier contract** (Zod, shared): `Dossier { summary, severity, t0, hypotheses: [{rank, title, confidence: "high"|"medium"|"low", reasons[], evidenceIds[], suspectChange?}], similarIncidents[], affectedCustomers{count, sampleKeys[]}, recommendedActions[] }`.
-- **Rate limits:**
-  - Engine: per-tenant token bucket (60 investigations/hour default).
-  - Jira and Confluence: honor `Retry-After` and back off.
-  - OpenAI: SDK retries plus a concurrency limit of 8 calls per tenant.
+All routes except `/health` and the website need a valid Forge token. The site, user and ticket come from that token, never from the request body.
+
+| Route | Purpose |
+|---|---|
+| `POST /jira/a2a` | A2A 1.0 JSON-RPC, with SSE for streaming |
+| `POST /jira/events/{issue,lifecycle,uninstall}` | Ticket events, installs, hourly token refresh, data deletion |
+| `POST /jira/panel/{state,investigate}` and `/actions/:id/{preview,execute}` | The ticket panel |
+| `POST /jira/admin/{state,config,connect,disconnect}` | Settings, Jira admins only |
+| `POST /jira/mcp/:tool` | MCP tools |
+| `POST /bitbucket/events/{repository,lifecycle,uninstall}` | Code changes, installs, data deletion |
+| `POST /bitbucket/page/{state,code,disconnect}` | Workspace settings page |
+
+- **Dossier contract:** `packages/contracts`, shared by the engine and the screens.
+- **Limits:** a daily AI budget per site (default $20) and a cap per investigation ($1). Atlassian calls honor `Retry-After`. At most six investigations run at once.
 
 ## 10. Key flows
 
@@ -357,15 +354,13 @@ sequenceDiagram
 - The verifier fails twice: the dossier is published with lower confidence and an "unverified claims removed" note.
 
 ### 10.2 Customer spike → incident
-Customer tickets arrive → app A trigger → engine signature (luna) → cluster count reaches the threshold within the window → engine creates INC (system token) with links to every report → assigns it to the Traceline agent → flow 10.1 starts. Tickets arriving later attach to the open cluster and incident.
+Customer tickets arrive → app A trigger → engine signature (luna) → cluster count reaches the threshold within the window → engine creates INC (system token) with links to every report → investigates it. Tickets arriving later attach to the open cluster and incident.
 
 ### 10.3 Revert PR (human-approved)
-1. The user clicks "Prepare revert of PR #142" in the panel.
-2. The engine checks safety: for each file, is the file on `main` still the same as at the merge commit?
-3. **Safe:** the user is deep-linked to app B's revert page, which shows a preview. On Confirm, app B builds the revert:
-   - restores the parent versions of the files through `POST /2.0/repositories/{ws}/{repo}/src` onto branch `traceline/revert-142`;
-   - opens a PR assigned to the original author, linked to INC-42.
-4. **Unsafe (later edits to those files):** the button becomes "Create hotfix ticket" instead. It creates a Jira issue assigned to the PR author with the dossier attached.
+1. The user opens "Open a revert of PR #142" in the panel.
+2. The engine checks that the person can write to the repository, and that each file is still the same as right after the merge.
+3. **Safe:** the panel shows the repository, branch, files and diff, with a signed confirmation that only this person can use. On confirm, the engine restores the old files on branch `traceline/revert-142` and opens a pull request linked to the ticket.
+4. **Unsafe (newer edits to those files):** the panel says why and offers the hotfix ticket instead.
 
 ### 10.4 Follow-up chat
 "Why not PR #139?" arrives in Rovo chat with the same `contextId`. The engine loads the dossier and evidence and answers with the synthesizer in chat mode, using read-only tools. If the user asks for a re-check, the relevant investigator runs again and the dossier version is bumped.
@@ -390,8 +385,9 @@ When the incident moves to Resolved, the update trigger fires. The engine drafts
   | Cross-tenant leakage | Every query scoped by `tenant_id` (enforced in the repository layer), no shared memory, tenant ID taken from the verified FIT |
   | Privilege escalation through the system token | System token only for writes the admin configured; reads use the user token |
   | Replay of action links | Signed, single-use, 10-minute action IDs bound to the user account |
-  | Data sent to OpenAI | Only the excerpts needed. API data isn't used for training by default (OpenAI policy, VERIFY wording). Disclosed in the listing and admin page. Emails and phone numbers redacted |
+  | Data sent to OpenAI | Only the excerpts needed. API data isn't used for training by default (OpenAI policy), and requests ask OpenAI not to store responses. Disclosed in the privacy policy |
 
+- **Tracing:** Langfuse gets timings, token counts and cost. Ticket text, pages and code are removed before export unless `TRACE_CONTENT=true`.
 - **Data retention:** see §8. Uninstall deletes the tenant's data.
 
 ## 12. Reliability and observability
@@ -405,8 +401,7 @@ When the incident moves to Resolved, the update trigger fires. The engine drafts
 - **Tracing:** OpenTelemetry spans per investigation → worker → LLM call → tool call, exported to Langfuse with token cost.
 - **Logging:** structured JSON logs with tenant and investigation IDs. No raw customer text in logs.
 - **Metrics:** investigation latency, success/failure, cost, top-k accuracy (shadow-mode feedback), spike detections.
-- **Alerts:** error rate > 5% or p95 latency > 5 min triggers a Railway alert.
-- **Backups:** daily Railway Postgres backups.
+- **Not set up yet:** alerts on error rate, and scheduled database backups. Both are switched on in the Railway project.
 
 ## 13. Testing strategy
 
@@ -426,21 +421,15 @@ When the incident moves to Resolved, the update trigger fires. The engine drafts
 
 ## 14. Deployment and environments
 
-- **Forge:** `development` (tunnel), `staging`, `production` environments for both apps. The judges' install link points to production.
-- **Engine:** Railway service + Postgres. Preview environment per PR, production on `main`. GitHub Actions run lint, typecheck, unit tests, evals (on prompt changes) and Forge lint.
-- **Environment variables:**
-  - `OPENAI_API_KEY`
-  - `DATABASE_URL`
-  - `ACTION_SIGNING_SECRET`
-  - `CONFIG_JWT_SECRET`
-  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY`
-  - `FORGE_APP_A_ID` / `FORGE_APP_B_ID`
-  - `PUBLIC_BASE_URL`
-- **Estimated cost:** Railway ~$5–20/month; OpenAI ~$0.10 per investigation (≈ $10 for 100 demo and eval runs); Forge consumption pricing (low at demo volume); Langfuse free tier.
+- **Forge:** both apps run in the `development` environment on the demo site. A public install link needs a `production` deploy (`tools/deploy-apps.sh production`) and sharing switched on in the Atlassian developer console.
+- **Engine and website:** one Docker image on Railway with Postgres, deployed by `tools/deploy.sh`. Railway settings are code, in `.railway/railway.ts`.
+- **CI:** GitHub Actions runs types, lint, tests with Postgres, the build and the browser tests on every push. The evals cost money, so they are run by hand when a prompt or model changes.
+- **Environment variables:** listed and explained in `.env.example`.
+- **Measured cost:** about $0.03 per investigation (median).
 
 ## 15. Milestones
 
-Each milestone ships and gets pushed on its own.
+M0 to M7 are done. M8 is done except for the parts that need a person: the Marketplace listing and the video. `VERIFY.md` says how each flow is checked.
 
 1. **M0 Spikes** (§16): two-app split, Confluence access from app A, TWG queries, remote token behavior. *Done when each spike has a written yes/no with evidence in `docs/spikes.md`.*
 2. **M1 Engine skeleton + A2A:** assign an issue → streamed "hello" status → COMPLETED. FIT verified, tasks stored durably. *Done when it passes the reference simulator scenarios.*
@@ -454,12 +443,7 @@ Each milestone ships and gets pushed on its own.
 
 ## 16. Risks and open questions
 
-**Spikes (M0):**
-- **S1:** One app with both Jira and Bitbucket scopes? If yes, merge into a single app.
-- **S2:** Can app A's remote tokens call Confluence (app installed on Confluence too)? Fallback: Confluence search via a Forge function in a Confluence-installed module, posting results to the engine.
-- **S3:** Do TWG ready-made queries work from the issue panel resolver on our dev site? Fallback: rely on our own change index; TWG becomes optional.
-- **S4:** Does `rovo:mcp` work alongside `rovo:agentConnector` in the same app?
-- **S5:** Can the engine create Jira issues and assign them to the agent account with the system token?
+**Spikes:** results are in [docs/spikes.md](docs/spikes.md). Only S3 (Teamwork Graph from the panel) still needs a check in a signed-in browser.
 
 **Other risks:**
 - **Ops Expert overlap** with the Innovation criterion. Mitigation: lead with code-level diff evidence, customer-spike detection, availability on any plan, assignable teammate + approved actions, and the postmortem feedback loop.
@@ -485,3 +469,11 @@ Each milestone ships and gets pushed on its own.
 | 7 | 2026-12-10 | Postgres + pg-boss on Railway | One durable store for tasks, jobs, evidence and audit | Redis/BullMQ, Forge storage |
 | 8 | 2026-12-10 | Forge demo site (`forge site provision`) as the working site | Includes Rovo; the free developer site reportedly lacks Rovo chat and agents | Free developer site (no Rovo), paid Standard trial |
 | 9 | 2026-12-10 | Problem first, not bonus-driven | User direction: build something that really solves on-call pain | Optimizing the feature list for bonus categories |
+| 10 | 2026-12-12 | The engine calls Bitbucket itself with the app token, and reverts are confirmed in the Jira panel | One place to review and confirm, so nobody has to leave the ticket | A separate revert page in the Bitbucket app |
+| 11 | 2026-12-12 | The two apps connect by themselves when one person installed both, otherwise with a one-time code made in Bitbucket | Most teams never see a connection step. The code proves control of the workspace | Code on the Jira side only |
+| 12 | 2026-12-12 | Check the person's write access to the repository before a revert | The app token can write everywhere, so without this anyone with the ticket could open a pull request | Trusting access to the Jira ticket |
+| 13 | 2026-12-12 | Assignments are also picked up from issue events | Assignments made by automation or the API do not always start an A2A call | A2A only |
+| 14 | 2026-12-12 | Teamwork Graph is read in the panel, as the viewer | That endpoint refuses app and API tokens, and people only see what they may open | Reading it in the engine |
+| 15 | 2026-12-12 | React 18 for the screens | `@forge/bridge` brings React 18, and two versions together break the page | React 19 |
+| 16 | 2026-12-13 | Traces carry measurements only | Customer code and tickets should not sit with one more company, beyond our own 90-day limit | Full prompts in Langfuse |
+| 17 | 2026-12-13 | The website is static files served by the engine | One deployment and one address for the privacy and support pages the Marketplace asks for | A separate site on another host |
