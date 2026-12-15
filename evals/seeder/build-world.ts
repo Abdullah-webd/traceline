@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { buildChanges, repos } from "../world/index.ts";
+import { buildChanges, repos } from "@traceline/sample-world";
 
 const changes = buildChanges().map(({ id, repo, title, description, author, after }) => ({
   id,

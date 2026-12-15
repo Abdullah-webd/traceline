@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "exports": {
-    "./world": "./world/index.ts"
-  },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
@@ -13,7 +10,7 @@
   },
   "dependencies": {
     "@traceline/contracts": "^1.0.0",
-    "diff": "^9.0.0"
+    "@traceline/sample-world": "^1.0.0"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/index.ts",
-    "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --packages=external --alias:@traceline/contracts=../../packages/contracts/src/index.ts --outfile=dist/index.js --sourcemap",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --packages=external --alias:@traceline/sample-world=../../packages/sample-world/src/index.ts --alias:@traceline/contracts=../../packages/contracts/src/index.ts --outfile=dist/index.js --sourcemap",
     "start": "node --enable-source-maps dist/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
@@ -17,6 +17,7 @@
     "@langfuse/tracing": "^6.2.0",
     "@opentelemetry/sdk-node": "^0.302.0",
     "@traceline/contracts": "^1.0.0",
+    "@traceline/sample-world": "^1.0.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.2",
     "jose": "^6.3.1",

@@ -1,23 +1,18 @@
+import {
+  type BuiltChange,
+  built,
+  diffMentions,
+  matches,
+  pages,
+  placeChanges,
+  type Scenario,
+  searchPages,
+} from "@traceline/sample-world";
 import type { JiraIssue } from "../../services/engine/src/atlassian/jira.ts";
 import type { Change, Ports } from "../../services/engine/src/investigation/ports.ts";
-import { type BuiltChange, buildChanges, pages } from "../world/index.ts";
-import type { Scenario } from "./scenarios.ts";
 
-const built = buildChanges();
 const HOUR = 3_600_000;
 export const T0 = new Date("2026-12-08T14:20:00Z");
-
-/** Small deterministic generator, so every run sees the same world. */
-function random(seed: string) {
-  let h = 2166136261;
-  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    h ^= h >>> 16;
-    return (h >>> 0) / 4294967296;
-  };
-}
 
 const toChange = (b: BuiltChange, index: number, mergedAt: Date): Change => ({
   id: b.id,
@@ -41,37 +36,8 @@ const toChange = (b: BuiltChange, index: number, mergedAt: Date): Change => ({
   diffTruncated: false,
 });
 
-const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}_]{3,}/gu) ?? [];
-/** Like Jira and Confluence: every query word must appear, or a prefix of it. */
-const matches = (query: string, text: string) => {
-  const have = words(text);
-  const stem = (w: string) => w.replace(/(ing|ed|es|s)$/, "");
-  return words(query).every((q) => have.some((w) => stem(w) === stem(q)));
-};
-
 export function fixture(scenario: Scenario): { issue: JiraIssue; ports: Ports; changes: Change[] } {
-  const next = random(scenario.id);
-  const decoys = scenario.decoys ?? [];
-  const named = new Set([...scenario.culprits, ...decoys]);
-  // Where no code is to blame, another fault on the same service would make the answer ambiguous.
-  // Everywhere else they stay in: telling two risky changes apart is the job.
-  const others = built
-    .filter((b) => !named.has(b.id) && (scenario.culprits.length > 0 || b.repo !== scenario.service))
-    .map((b) => ({ b, order: next() }))
-    .sort((x, y) => x.order - y.order)
-    .slice(0, 9)
-    .map(({ b }) => ({ b, hours: 1 + next() * 68 }));
-  const placed = [
-    ...scenario.culprits.map((id, i) => ({ id, hours: scenario.hours + i * 2 })),
-    ...decoys.map((id, i) => ({ id, hours: 0.3 + i * 0.5 })),
-  ].map(({ id, hours }) => {
-    const b = built.find((x) => x.id === id);
-    if (!b) throw new Error(`${scenario.id}: unknown change ${id}`);
-    return { b, hours };
-  });
-  const changes = [...placed, ...others].map(({ b, hours }) =>
-    toChange(b, built.indexOf(b), new Date(T0.getTime() - hours * HOUR)),
-  );
+  const changes = placeChanges(scenario, T0).map((p) => toChange(p.change, p.index, p.mergedAt));
 
   const issue: JiraIssue = {
     id: "1",
@@ -124,16 +90,14 @@ export function fixture(scenario: Scenario): { issue: JiraIssue; ports: Ports; c
       },
       knowledge: {
         search: async (text) =>
-          pages
-            .filter((p) => matches(text, `${p.title} ${p.body}`))
-            .map((p) => ({
-              id: p.id,
-              title: p.title,
-              spaceKey: "ENG",
-              excerpt: p.body.slice(0, 160),
-              url: `https://wiki.example/${p.id}`,
-              updatedAt: null,
-            })),
+          searchPages(text).map((p) => ({
+            id: p.id,
+            title: p.title,
+            spaceKey: "ENG",
+            excerpt: p.body.slice(0, 160),
+            url: `https://wiki.example/${p.id}`,
+            updatedAt: null,
+          })),
         page: async (id) => {
           const p = pages.find((x) => x.id === id);
           if (!p) throw new Error("Page not found");
@@ -148,16 +112,11 @@ export function fixture(scenario: Scenario): { issue: JiraIssue; ports: Ports; c
         },
       },
       changes: {
-        services: async () => [...new Set(built.map((b) => b.repo))].map((repo) => ({ repo, service: repo })),
+        services: async () => [...new Set(built().map((b) => b.repo))].map((repo) => ({ repo, service: repo })),
         between: async (from, to) => changes.filter((c) => c.mergedAt >= from && c.mergedAt <= to),
         deployments: async () => [],
         search: async (text, from, to) =>
-          changes
-            .filter(
-              (c) =>
-                c.mergedAt >= from && c.mergedAt <= to && words(text).some((w) => c.diff.toLowerCase().includes(w)),
-            )
-            .slice(0, 10),
+          changes.filter((c) => c.mergedAt >= from && c.mergedAt <= to && diffMentions(text, c.diff)).slice(0, 10),
       },
     },
   };

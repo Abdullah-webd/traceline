@@ -27,7 +27,7 @@
   },
   "overrides": [
     {
-      "includes": ["evals/world/**"],
+      "includes": ["packages/sample-world/src/**"],
       "linter": {
         "rules": {
           "suspicious": {

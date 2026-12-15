@@ -2,7 +2,6 @@ import { createTwoFilesPatch } from "diff";
 import { changes, type WorldChange } from "./changes.ts";
 import { repos } from "./repos.ts";
 
-export * from "./knowledge.ts";
 export { changes, repos, type WorldChange };
 
 export interface BuiltChange extends WorldChange {

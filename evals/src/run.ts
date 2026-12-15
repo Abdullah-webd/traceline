@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { type Scenario, scenarios } from "@traceline/sample-world";
 import { env } from "../../services/engine/src/config.ts";
 import { investigate } from "../../services/engine/src/investigation/investigate.ts";
 import { PROMPT_VERSION } from "../../services/engine/src/investigation/prompts.ts";
@@ -12,7 +13,6 @@ import { scoreChanges } from "../../services/engine/src/investigation/score.ts";
 import { Budget } from "../../services/engine/src/llm/client.ts";
 import { startTracing, stopTracing } from "../../services/engine/src/llm/tracing.ts";
 import { fixture } from "./fixture.ts";
-import { type Scenario, scenarios } from "./scenarios.ts";
 
 const { values } = parseArgs({
   options: { only: { type: "string" }, limit: { type: "string" }, out: { type: "string" } },

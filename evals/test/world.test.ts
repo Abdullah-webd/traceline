@@ -1,7 +1,6 @@
+import { buildChanges, scenarios } from "@traceline/sample-world";
 import { describe, expect, it } from "vitest";
 import { fixture } from "../src/fixture.ts";
-import { scenarios } from "../src/scenarios.ts";
-import { buildChanges } from "../world/index.ts";
 
 describe("the eval world", () => {
   it("applies every change cleanly", () => {
