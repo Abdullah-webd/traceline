@@ -104,3 +104,25 @@ Source: [Integrate remote agents with Jira](https://developer.atlassian.com/plat
   - `gpt-6-luna` accepts none through max (default medium). Chat Completions supports function calling only at effort `none`, which is another reason to use Responses.
 - OpenAI's TypeScript Agents SDK ([openai-agents-js](https://github.com/openai/openai-agents-js)) is listed as current. We don't use it: our flow is a code-driven workflow, and we need direct control of streaming into A2A status updates (ARCHITECTURE ADR-4).
 - **VERIFY**: strict JSON-schema function tools (`strict: true`) per model. The model pages list `structured_outputs` but don't spell out strict tools.
+
+## 6. Home page story and design (December 2026 rewrite)
+
+### Why rewrite
+The first home page explained features in big bold type. It did not show the problem: one person, woken at night, hunting through merged code, tickets and old postmortems while customers keep failing.
+
+### What the research says about the problem
+- "SRE has found that roughly 70% of outages are due to changes in a live system." Google, *Site Reliability Engineering*, Introduction, Change Management: https://sre.google/sre-book/introduction/
+- The same chapter: a written playbook gives "roughly a 3x improvement in MTTR" over "winging it".
+- Vendor surveys (directional only, written by companies selling incident tooling): NeuBird 2026 State of Production Reliability, Catchpoint SRE Report 2025, PagerDuty on interruptions at night and burnout. We do not quote their numbers on the page, because we could not check them against the primary reports.
+
+### What comparable sites do (read 15 Dec 2026)
+- Rootly (https://rootly.com/): the hero is a night incident with real timestamps (2:09, 2:11, 2:14), a highlighted summary sentence, and the diff that caused it inline. It is the strongest depiction of the night page.
+- incident.io (https://incident.io/): the problem comes before the product ("Incidents are slowing you down"), and there is a before/after pair for the human cost.
+- Linear (https://linear.app/): a short numbered stepper that is a real sequence, and noun-then-verb labels.
+
+### Decisions
+- The page tells one night, in order, with a clock: 02:14 the page, the manual hunt until 03:30, then the same night with Traceline (28 seconds), then 07:30 the morning after. Numbers and times are real where they come from our product (the sample incident, PR #102, 28 s, 30 staged incidents) and from Google SRE for the 70%.
+- Show the real product (report screenshots) and the real diff of PR #102, not only words.
+- Typography: Archivo stays for display; Source Serif 4 carries the story narration, so it reads like a story and not a feature list; JetBrains Mono only for the clock and code, where it is the real material.
+- Colour: the page moves from night (deep green) to morning (pale sage paper) as the incident resolves.
+- Imagery (Higgsfield): the existing phone-at-night photograph, plus the desk at 3 a.m. and the same desk at morning.

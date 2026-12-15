@@ -1,31 +1,101 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <title>Traceline: find the code change behind an incident</title>
-    <meta name="description" content="Traceline works inside Jira. When something breaks, it reads the code merged beforehand, past postmortems and customer tickets, and names the change that most likely caused it.">
+    <title>Traceline: the on-call teammate that finds what changed</title>
+    <meta name="description" content="At 2 a.m. the first question is always the same: what changed? Traceline works inside Jira. It reads the code merged beforehand, your past postmortems and your customers' reports, and names the change that most likely broke it, with the evidence.">
     <!-- head -->
+    <link rel="stylesheet" href="/home.css">
     <link rel="preload" as="image" href="/img/hero-tall.webp" media="(max-width: 799px)" fetchpriority="high">
   </head>
   <body class="home">
     <!-- header -->
     <main id="main">
-      <section class="hero" data-section="hero">
+      <section class="page" data-section="page" aria-labelledby="page-title">
         <picture>
           <source media="(max-width: 799px)" srcset="/img/hero-tall.webp" width="880" height="1168">
           <img src="/img/hero.webp" srcset="/img/hero-1400.webp 1400w, /img/hero.webp 2400w" sizes="100vw" width="2400" height="1344" fetchpriority="high" alt="A phone lit up on a bedside table at night. A taut orange cord runs from it, across the wall and out of view.">
         </picture>
-        <div class="hero-copy">
-          <h1><span class="line"><span>Find the</span></span> <span class="line"><span>change that</span></span> <span class="line"><span>broke it</span></span></h1>
-          <div class="hero-side">
-            <p>When something breaks, assign the Jira ticket to Traceline. It reads the code merged beforehand, your past postmortems and your customers' reports, then names the pull request to look at first.</p>
-            <p class="links"><a class="button" href="/setup/">Set up Traceline</a> <a class="text" href="#trace">See one investigation</a></p>
+        <div class="ping" aria-hidden="true">
+          <span class="ping-app">Jira <i>now</i></span>
+          <b>OPS-1 Card payments failing</b>
+          <span>Assigned to you. Priority: Highest.</span>
+        </div>
+        <div class="page-copy">
+          <p class="clock" aria-hidden="true"><span class="clock-face">02:14</span></p>
+          <h1 id="page-title"><span class="line"><span>Payments are failing.</span></span> <span class="line"><span>What changed?</span></span></h1>
+          <div class="page-side">
+            <p>You're on call, and checkout just broke. Somewhere in this week's merged code is the change that did it. Traceline lives in Jira, reads everything that changed, and names the one to look at first, with the evidence beside it.</p>
+            <p class="links"><a class="button" href="/setup/">Try it in three minutes</a> <a class="text" href="#hunt">Follow one night</a></p>
           </div>
         </div>
       </section>
 
+      <section class="why" data-section="why" aria-label="Why the first question is what changed">
+        <p class="why-text">Most outages begin with a change someone shipped. Google's own SRE team puts it at roughly seven in ten. So at two in the morning the question is always the same one, and answering it means reading everything that changed.</p>
+        <p class="why-source">Source: <a href="https://sre.google/sre-book/introduction/" rel="noopener">Site Reliability Engineering, Google, chapter 1</a></p>
+      </section>
+
+      <section class="hunt" id="hunt" data-section="hunt" aria-labelledby="hunt-title">
+        <figure class="hunt-photo"><img src="/img/night.webp" srcset="/img/night-1200.webp 1200w, /img/night.webp 2400w" sizes="100vw" width="2400" height="1344" loading="lazy" alt="A desk late at night. Three cold mugs, a to-do list with every line crossed out, and an orange cord tangled into a knot."></figure>
+        <div class="hunt-stage">
+          <header class="hunt-head">
+            <h2 id="hunt-title">The usual way: one person, one laptop, every tab</h2>
+            <p class="hunt-clock" aria-hidden="true"><span class="clock-face" data-clock>02:16</span></p>
+          </header>
+          <ol class="hunt-steps">
+            <li data-time="02:16">
+              <p class="say"><time>02:16</time> You open Bitbucket. Twelve pull requests merged since Friday, across three repositories. Any of them could be it.</p>
+              <div class="prop prop-code" aria-hidden="true">
+                <span class="prop-app">Bitbucket</span>
+                <ul>
+                  <li><b>#106</b> Log the provider error code <i>payments-api</i></li>
+                  <li><b>#102</b> Simplify chargeCard <i>payments-api</i></li>
+                  <li><b>#101</b> Raise card token cache TTL <i>payments-api</i></li>
+                  <li><b>#126</b> Clean up CORS origins <i>auth-gateway</i></li>
+                  <li class="more">and 8 more</li>
+                </ul>
+              </div>
+            </li>
+            <li data-time="02:31">
+              <p class="say"><time>02:31</time> Support has two tickets about it, worded differently. Both customers pay with a saved card. It's a clue, if anyone notices.</p>
+              <div class="prop prop-tickets" aria-hidden="true">
+                <span class="prop-app">Support queue</span>
+                <p><b>SUP-1</b> My saved card is declined at checkout</p>
+                <p><b>SUP-2</b> Cannot pay with the card on my account</p>
+              </div>
+            </li>
+            <li data-time="02:48">
+              <p class="say"><time>02:48</time> This feels familiar. Wasn't there a postmortem in March? Confluence finds six pages for "card declined", and none of them has the right title.</p>
+              <div class="prop prop-search" aria-hidden="true">
+                <span class="prop-app">Confluence</span>
+                <p class="query">card declined</p>
+                <p class="count">6 results</p>
+              </div>
+            </li>
+            <li data-time="03:07">
+              <p class="say"><time>03:07</time> You message the person who wrote most of this week's payment changes. He's asleep.</p>
+              <div class="prop prop-chat" aria-hidden="true">
+                <span class="prop-app">Team chat</span>
+                <p class="bubble">@Daniel did you touch chargeCard this week? Payments are failing</p>
+                <p class="seen">Not seen</p>
+              </div>
+            </li>
+            <li data-time="03:40">
+              <p class="say"><time>03:40</time> An hour and a half in: fourteen tabs and a guess. A third of card payments are still declined.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="turn" data-section="turn" aria-labelledby="turn-title">
+        <p class="turn-clock" aria-hidden="true"><span class="clock-face" data-rewind>02:14</span></p>
+        <h2 id="turn-title"><span class="line"><span>Same night.</span></span> <span class="line"><span>Same ticket.</span></span></h2>
+        <p class="turn-text">This time the ticket is assigned to Traceline. It doesn't need anyone awake to start.</p>
+      </section>
+
       <section class="trace" id="trace" data-section="trace" aria-labelledby="trace-title">
         <div class="stage">
-          <h2 id="trace-title">One ticket, traced back</h2>
+          <h2 id="trace-title">28 seconds, traced back</h2>
           <div class="axis-box">
           <span class="cord" aria-hidden="true"></span>
           <ol class="axis">
@@ -40,20 +110,55 @@
           </ol>
           </div>
           <ol class="told">
-            <li><strong>14:30, a ticket opens.</strong> About a third of card payments are being declined. Nobody knows why yet.</li>
-            <li><strong>It finds who else is hit.</strong> Two customers reported the same thing minutes earlier. Both have saved cards. New cards still work.</li>
+            <li><strong>It starts from the ticket.</strong> About a third of card payments are declined. Nobody knows why yet.</li>
+            <li><strong>It finds who else is hit.</strong> Two customers reported the same thing minutes earlier, in their own words. Both have saved cards.</li>
             <li><strong>It works out when it really began.</strong> Payments started failing at 13:50, forty minutes before the ticket. Only code merged before then can be the cause.</li>
-            <li><strong>It reads the code merged before that.</strong> Twelve changes went in over three days. Traceline opens the ones that could produce this error.</li>
-            <li><strong>It names one.</strong> PR #102 removed the few lines that replaced an expired card token and tried again. A postmortem from March already has the fix.</li>
+            <li><strong>It reads the code merged before that.</strong> Twelve changes in three days. It opens the ones that could produce this error.</li>
+            <li><strong>It names one.</strong> PR #102 removed the lines that replaced an expired card token and tried again.</li>
           </ol>
-          <p class="note">An investigation in our test shop. It took 28 seconds.</p>
+          <p class="note">A real run on our sample shop, the same one you can try. The times on this axis are the shop's working day.</p>
+        </div>
+      </section>
+
+      <section class="answer" data-section="answer" aria-labelledby="answer-title">
+        <header>
+          <h2 id="answer-title">The answer, and why</h2>
+          <p>Traceline posts its report on the Jira ticket. It leads with one sentence you can act on, then shows the lines it read.</p>
+        </header>
+        <div class="answer-grid">
+          <figure class="shot"><div class="shot-frame"><img src="/img/answer.webp" width="1360" height="1244" loading="lazy" alt="Traceline report on a Jira ticket. High confidence: PR #102 removed recovery for expired card tokens. Below it, a timeline from the merged changes to the first sign of the problem and the customer tickets."></div><figcaption>The report on the ticket, as the on-call person sees it.</figcaption></figure>
+          <div class="evidence">
+            <p class="verdict"><mark>PR #102 removed recovery from expired card tokens.</mark> Merged 2 h 30 min before the first failure, by Daniel Osei.</p>
+            <figure class="diff" aria-label="The lines PR #102 removed from src/charge.ts">
+              <figcaption><span>payments-api</span> src/charge.ts</figcaption>
+<pre><code><span class="ctx">  const token = await getCardToken(cardId);</span>
+<span class="del">-  try {</span>
+<span class="del">-    return await provider.charge({ orderId, token, … });</span>
+<span class="del">-  } catch (error) {</span>
+<span class="del">-    if (error.code === "CARD_TOKEN_EXPIRED") {</span>
+<span class="del">-      const fresh = await refreshCardToken(cardId);</span>
+<span class="del">-      return provider.charge({ orderId, token: fresh, … });</span>
+<span class="del">-    }</span>
+<span class="del">-    throw error;</span>
+<span class="del">-  }</span>
+<span class="add">+  return provider.charge({ orderId, token, … });</span></code></pre>
+            </figure>
+            <ul class="because">
+              <li><b>The error matches.</b> The removed lines handled CARD_TOKEN_EXPIRED, the exact error the ticket reports.</li>
+              <li><b>The pattern fits.</b> New cards work and saved cards fail, which is what happens when only an expired cached token breaks.</li>
+              <li><b>It names a second suspect.</b> PR #101 raised the token cache from 840 to 3600 seconds, past the provider's 900-second token lifetime.</li>
+              <li><b>It says what it can't confirm.</b> Whether PR #102 was running in production at 13:50. Check that first.</li>
+              <li><b>It remembers March.</b> A postmortem traced the same error to the same cache, and the fix took two minutes.</li>
+            </ul>
+          </div>
         </div>
       </section>
 
       <section class="reads" data-section="reads" aria-labelledby="reads-title">
         <figure><img src="/img/objects.webp" width="896" height="1120" loading="lazy" alt="A parcel, a receipt, a card, a notebook and a key on a green table, joined by one orange cord."></figure>
         <div>
-          <h2 id="reads-title">The answer is usually written down somewhere</h2>
+          <h2 id="reads-title">It reads what you would have read</h2>
+          <p class="reads-lead">The same fourteen tabs from 3 a.m., read in seconds, and nothing you don't already have.</p>
           <dl>
             <div><dt>Merged code</dt><dd>Pull requests and their diffs from Bitbucket, recorded as they merge, with deployments when you use Bitbucket Pipelines.</dd></div>
             <div><dt>Customer tickets</dt><dd>Reports of the same problem in your support projects, even when people describe it differently.</dd></div>
@@ -63,37 +168,43 @@
         </div>
       </section>
 
-      <section class="report" data-section="report" aria-labelledby="report-title">
-        <header>
-          <h2 id="report-title">An answer you can check</h2>
-          <p>The report sits on the Jira ticket. Every reason links to the pull request, ticket or page it came from.</p>
-        </header>
-        <figure class="sheet one"><div><img src="/img/answer.webp" width="1360" height="1244" loading="lazy" alt="Traceline report. High confidence: PR #102 removed recovery for expired card tokens. Below it, a timeline from the merged changes to the first sign of the problem and the customer tickets."></div><figcaption>The suspect comes first, with the time between the merge and the first failure.</figcaption></figure>
-        <figure class="sheet two"><div><img src="/img/why.webp" width="1360" height="1376" loading="lazy" alt="Traceline report. Why this is the likely cause, with the removed lines of code, what speaks against it, and what worked last time."></div><figcaption>It quotes the lines that matter, and says what speaks against its own answer.</figcaption></figure>
-        <p class="tested">We test Traceline on 30 staged incidents where the cause is known. In the latest run it handled all 30 correctly, including four where no code was to blame. We wrote those incidents ourselves, and real ones are messier, so read the evidence before you act.</p>
-      </section>
-
       <section class="acts" data-section="acts" aria-labelledby="acts-title">
-        <h2 id="acts-title">You decide what happens next</h2>
-        <ul>
-          <li><b>Open a revert</b><span>A pull request that undoes the change, ready for review.</span></li>
+        <h2 id="acts-title"><span class="acts-time">02:15</span> You decide what happens next</h2>
+        <ol>
+          <li><b>Open a revert</b><span>A pull request that undoes PR #102, ready for review.</span></li>
           <li><b>Hand over a hotfix</b><span>A ticket with the evidence, assigned to the author.</span></li>
           <li><b>Link the reports</b><span>Every matching customer ticket, tied to the incident.</span></li>
           <li><b>Tell customers</b><span>One message you can edit first, posted on each ticket.</span></li>
           <li><b>Draft the postmortem</b><span>Timeline, cause and fix, saved to Confluence as a draft.</span></li>
-        </ul>
-        <p>Each one shows you exactly what it will do and waits for your click. Traceline never merges code.</p>
+        </ol>
+        <p>Each action shows exactly what it will do and waits for your click. Traceline never merges code on its own.</p>
       </section>
 
-      <section class="early" data-section="early">
-        <p>Sometimes customers notice first. When several of them describe the same problem within a few minutes, Traceline opens the incident, links their tickets and starts looking before anyone is paged.</p>
+      <section class="morning" data-section="morning" aria-labelledby="morning-title">
+        <figure class="morning-photo"><img src="/img/morning.webp" srcset="/img/morning-1200.webp 1200w, /img/morning.webp 2400w" sizes="100vw" width="2400" height="1344" loading="lazy" alt="The same desk in morning light. The laptop is closed, a coffee is steaming, and the orange cord lies neatly coiled."></figure>
+        <div class="morning-copy">
+          <p class="morning-clock" aria-hidden="true"><span class="clock-face">07:30</span></p>
+          <h2 id="morning-title">The morning after</h2>
+          <p>Daniel wakes up to a hotfix ticket with the evidence attached. Customers got an update hours ago. The postmortem draft is waiting in Confluence, so the next person on call starts with last night's answer.</p>
+          <p>And you went back to sleep at quarter past two.</p>
+        </div>
+      </section>
+
+      <section class="honest" data-section="honest" aria-labelledby="honest-title">
+        <h2 id="honest-title">What we can and can't promise</h2>
+        <div>
+          <p>We test Traceline on 30 staged incidents where the cause is known. In the latest run it handled all 30 correctly, including four where no code was to blame and it said so.</p>
+          <p>We wrote those incidents ourselves, and real ones are messier. Traceline gives you a place to start and the evidence to check it, so read the evidence before you act.</p>
+          <p>Sometimes customers notice first. When several of them describe the same problem within a few minutes, Traceline opens the incident, links their tickets and starts looking before anyone is paged.</p>
+        </div>
       </section>
 
       <section class="close" data-section="close">
         <img src="/img/tags.webp" srcset="/img/tags-1000.webp 1000w, /img/tags.webp 2400w" sizes="100vw" width="2400" height="1344" loading="lazy" alt="A long row of identical paper tags on a rail. An orange cord pulls one of them out of line.">
         <div>
           <h2>It was one of these</h2>
-          <a class="button" href="/setup/">Set up Traceline</a>
+          <p>Try it on a sample incident in your own Jira. Three minutes, and nothing to connect.</p>
+          <a class="button" href="/setup/">Try Traceline</a>
         </div>
       </section>
     </main>
