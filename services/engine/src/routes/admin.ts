@@ -56,8 +56,9 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
   .post("/state", async (c) => {
     const tenant = c.get("tenant");
     const token = c.get("tokens").user as string;
-    const [projects, priorities, spaces, bitbucket, spent, activity, recentSamples] = await Promise.all([
+    const [projects, editable, priorities, spaces, bitbucket, spent, activity, recentSamples] = await Promise.all([
       c.get("jira").projects(),
+      c.get("jira").editableProjects(),
       c
         .get("jira")
         .call<{ name: string }[]>("/rest/api/3/priority")
@@ -84,6 +85,8 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
       spentTodayUsd: spent,
       activity,
       samples: { options: SAMPLES, recent: recentSamples },
+      // Jira hides an app's issue panel from anyone who cannot edit the ticket, so a sample goes only where this person can.
+      sampleProjects: projects.filter((p) => editable.includes(p.key)),
     });
   })
   .post("/config", async (c) => {
@@ -126,6 +129,11 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
     const input = z.object({ projectKey: z.string().max(40), sample: z.string().max(40) }).parse(await c.req.json());
     const tenant = c.get("tenant");
     const accountId = c.get("accountId");
+    if (!(await c.get("jira").editableProjects()).includes(input.projectKey))
+      throw new UserError(
+        `You cannot edit tickets in ${input.projectKey}, so Jira would hide the Traceline panel there. Choose a project you work in.`,
+        403,
+      );
     const sample = await createSample({
       tenant,
       jira: c.get("jira"),

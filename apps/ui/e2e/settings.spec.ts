@@ -137,3 +137,18 @@ test("creates a sample incident in the chosen project", async ({ page, engine })
   await expect(page.getByRole("status").filter({ hasText: "Created HELP-9" })).toContainText("2 customer reports");
   expect(calls.get("/jira/admin/sample")).toEqual([{ projectKey: "HELP", sample: "duplicate-email" }]);
 });
+
+test("offers a sample only in projects the person can edit, and says why when there are none", async ({
+  page,
+  engine,
+}) => {
+  await engine({ "/jira/admin/state": { ...admin, sampleProjects: [{ key: "HELP", name: "Shop Support" }] } });
+  await page.goto("/admin/");
+  const select = page.getByLabel("Create the tickets in");
+  await expect(select.locator("option")).toHaveText(["Shop Support (HELP)"]);
+
+  await engine({ "/jira/admin/state": { ...admin, sampleProjects: [] } });
+  await page.reload();
+  await expect(page.getByText(/cannot edit tickets in any project here/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create the sample incident" })).toHaveCount(0);
+});

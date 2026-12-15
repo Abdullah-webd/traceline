@@ -208,6 +208,15 @@ export class JiraClient {
     }
   }
 
+  /** Keys of the projects where this person can both create and edit tickets. Jira shows an app's issue panel only to people who can edit the ticket. */
+  async editableProjects(): Promise<string[]> {
+    const result = await this.call<{ projects: { key: string }[] }>("/rest/api/3/permissions/project", {
+      method: "POST",
+      json: { permissions: ["CREATE_ISSUES", "EDIT_ISSUES"] },
+    });
+    return result.projects.map((p) => p.key);
+  }
+
   async projects(): Promise<{ key: string; name: string; type: string }[]> {
     const out: { key: string; name: string; type: string }[] = [];
     for (let startAt = 0; startAt < 500; startAt += 50) {

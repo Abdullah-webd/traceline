@@ -21,6 +21,8 @@ interface State {
   bitbucket: Bitbucket | null;
   spentTodayUsd: number;
   activity: { type: string; payload: Record<string, unknown>; at: string }[];
+  /** Projects where this person can create and edit tickets. */
+  sampleProjects?: { key: string; name: string }[];
   samples?: Samples;
 }
 interface SampleOption {
@@ -110,7 +112,8 @@ export function Settings() {
         >
           <Sample
             samples={state.samples}
-            projects={state.projects}
+            projects={state.sampleProjects ?? state.projects}
+            anyProjects={state.projects.length > 0}
             onCreated={(recent) => setState((s) => (s?.samples ? { ...s, samples: { ...s.samples, recent } } : s))}
           />
         </Group>
@@ -475,10 +478,12 @@ function Connection({
 function Sample({
   samples,
   projects,
+  anyProjects,
   onCreated,
 }: {
   samples: Samples;
   projects: { key: string; name: string }[];
+  anyProjects: boolean;
   onCreated: (recent: RecentSample[]) => void;
 }) {
   const [choice, setChoice] = useState(samples.options[0]?.id ?? "");
@@ -504,7 +509,13 @@ function Sample({
     }
   };
   if (!projects.length)
-    return <Notice tone="warning">Create a Jira project first. The sample incident needs one to live in.</Notice>;
+    return (
+      <Notice tone="warning">
+        {anyProjects
+          ? "You cannot edit tickets in any project here, and Jira shows the Traceline panel only to people who can. Open Jira, choose Create, make a space from any template, then reload this page."
+          : "This site has no Jira project yet, and the sample incident needs one to live in. Open Jira, choose Create, make a space from any template, then reload this page."}
+      </Notice>
+    );
   return (
     <div className="sample">
       <fieldset className="choices">

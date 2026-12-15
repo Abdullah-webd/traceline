@@ -75,7 +75,15 @@ vi.stubGlobal("fetch", async (input: URL | string, init: RequestInit = {}) => {
   if (path.endsWith("/mypermissions"))
     return ok({ permissions: { ADMINISTER: { havePermission: who === "user-alice" } } });
   if (path === "/rest/api/3/project/search")
-    return ok({ isLast: true, values: [{ key: "OPS", name: "Shop Operations", projectTypeKey: "service_desk" }] });
+    return ok({
+      isLast: true,
+      values: [
+        { key: "DEMO", name: "Demo service space", projectTypeKey: "service_desk" },
+        { key: "OPS", name: "Shop Operations", projectTypeKey: "service_desk" },
+      ],
+    });
+  if (path === "/rest/api/3/permissions/project" && init.method === "POST")
+    return ok({ projects: [{ id: "1", key: "OPS" }] });
   if (path === "/rest/api/3/priority") return ok([{ name: "High" }]);
   if (path.endsWith("/createmeta/OPS/issuetypes"))
     return ok({
@@ -182,6 +190,16 @@ describe("sample incidents", () => {
     const res = await call("/jira/admin/state", {}, "revoked");
     expect(res.status).toBe(502);
     expect((await json(Promise.resolve(res))).error).toMatch(/did not accept the Atlassian sign-in.*password change/);
+  });
+
+  it("offers only projects where the person can edit tickets, because Jira hides the panel elsewhere", async () => {
+    const state = await json(call("/jira/admin/state", {}));
+    expect(state.projects.map((p: { key: string }) => p.key)).toEqual(["DEMO", "OPS"]);
+    expect(state.sampleProjects.map((p: { key: string }) => p.key)).toEqual(["OPS"]);
+    const res = await call("/jira/admin/sample", { projectKey: "DEMO", sample: "token-expired" });
+    expect(res.status).toBe(403);
+    expect((await json(Promise.resolve(res))).error).toMatch(/cannot edit tickets in DEMO.*hide the Traceline panel/);
+    expect(jira.created).toEqual([]);
   });
 
   it("refuses an unknown sample or project", async () => {
