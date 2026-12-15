@@ -712,6 +712,36 @@ nav a[aria-current]::after {
     font-size: 3.4rem;
   }
 }
+.track {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(3.5rem, 10vh, 6rem) var(--pad) 0;
+  border-top: 4px solid var(--ink);
+}
+.track + .steps {
+  padding-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+.track-kicker {
+  color: var(--soft);
+  font-size: 0.95rem;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.track h2 {
+  font-size: clamp(2.4rem, 6vw, 5.5rem);
+  line-height: 0.95;
+}
+.track > p:last-child {
+  max-width: 38rem;
+  font-size: 1.2rem;
+}
+.title + .track {
+  border-top: 0;
+}
+.steps .button {
+  margin-top: 0.4rem;
+}
 .after {
   padding: clamp(4rem, 12vh, 7rem) var(--pad);
   background: var(--tag);

@@ -1,38 +1,69 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <title>Set up Traceline</title>
-    <meta name="description" content="Install Traceline in Jira, Confluence and Bitbucket, choose which tickets it watches, and run a first investigation.">
+    <title>Try Traceline</title>
+    <meta name="description" content="Install Traceline on your Jira site and watch it investigate a sample incident in about three minutes, then connect Bitbucket to use it on your own code.">
     <!-- head -->
   </head>
   <body class="page">
     <!-- header -->
     <main id="main">
       <section class="title" data-section="title">
-        <h1><span class="line"><span>Set up Traceline</span></span></h1>
-        <p>You need to be an admin of your Jira site and your Bitbucket workspace. It takes about ten minutes. Traceline is in private testing, so you install it from the links you were sent.</p>
+        <h1><span class="line"><span>Try Traceline</span></span></h1>
+        <p>Install it, create a sample incident and watch Traceline find the change that caused it. That takes about three minutes and needs no code of your own. You need to be an admin of a Jira site. A free developer site works.</p>
+      </section>
+
+      <section class="track" data-section="track-sample" aria-labelledby="sample-title">
+        <p class="track-kicker">Three minutes</p>
+        <h2 id="sample-title">Watch it solve a sample incident</h2>
+        <p>The sample shop has its own code, pull requests and runbooks, hosted by Traceline. Only the tickets are created on your site.</p>
       </section>
       <ol class="steps" data-section="steps">
         <li>
-          <h2>Install it in Jira and Confluence</h2>
-          <p>Open the Jira link, choose your site and approve the permissions. Then do the same for Confluence on the same site. Confluence is optional. Without it, Traceline cannot read past postmortems or draft new ones.</p>
+          <h2>Install Traceline for Jira</h2>
+          <p>Open the link, choose your site, and approve the permissions. Keep Confluence ticked if your site has it. Traceline uses Confluence to find past postmortems and to draft new ones.</p>
+          <p><a class="button" href="https://developer.atlassian.com/console/install/8665af71-3b7f-4e57-b751-6521e50059ec?signature=AYABeDfM%2FH%2Fziut47sPIaG22loYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB8kXsAYx5VLAEzKS1Zp4zIQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLNU5IQ0z1ViNtkpRgIBEIA7sMmJyrL1nUSarmqXJdyuP8tka%2Fdyq5W1lE7dF1aBlsGKQg%2FtF2KF%2B%2BV8OBkC%2F3qyAtL9M9pGj0W5%2Bj4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE4J2EYGksMdVzlOURItXNDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMlkMKrIj9nl3%2FWPNZAgEQgDtD2po5mIcIOGBr6db4nlUsAywmgUKG1r84OmU573A0YS8mYO0LoYEXeIO6SYR9jUf4bCnjcZ41KiaRdgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEATg2hLW2CK4%2BDH%2FUUxv2oAkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwLQB4i2E8nUjlDbNgCARCAO6ntoAL19CGVvAMY56n05HIu%2B8%2B%2Fa3B%2BIqvP228Df3rpmODASQ%2Fzkau8vscJuMpOnc6dd2u1T25Cl3W5AgAAAAAMAAAQAAAAAAAAAAAAAAAAAIZTfeQVCBuYA%2FNQ7PGJYIL%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLHAFV94tHW9hlYI66DER8Z0UXFCnXcQrarRbSr6ffMx3pHESDlthDvTNd4tfYZPK2BzTYl305BujFRP7PdUqQ2iLY%3D&amp;product=jira&amp;product=confluence">Install for Jira</a></p>
+          <p>No site to try it on? <a class="text" href="https://go.atlassian.com/cloud-dev">Create a free Atlassian developer site</a>, then come back to this step.</p>
         </li>
         <li>
-          <h2>Install it in Bitbucket</h2>
-          <p>Traceline for Bitbucket is a separate app, because Atlassian keeps the two apart. Choose the workspace that holds your code. It loads the last 30 days of merged changes, then records new ones as they merge.</p>
+          <h2>Open the Traceline settings</h2>
+          <p>Go to <b>admin.atlassian.com</b>, open your site, then <b>Connected apps</b>. Find <b>Traceline</b>, open its <b>…</b> menu and choose <b>Configure</b>.</p>
+        </li>
+        <li>
+          <h2>Create a sample incident</h2>
+          <p>At the top of the settings page, under <b>Try it with a sample incident</b>, pick one of the three incidents and the project the tickets should go in. Then choose <b>Create the sample incident</b>.</p>
+          <p>Traceline creates the incident and two or three customer reports, all labelled <b>traceline-sample</b>, and starts investigating straight away.</p>
+        </li>
+        <li>
+          <h2>Read the answer on the ticket</h2>
+          <p>Open the incident from the link on the settings page and find the <b>Traceline</b> panel. In about half a minute it names the pull request to look at first, quotes the lines that matter, and says what speaks against its own answer.</p>
+          <p>Follow the links to read the sample pull request and the runbook it found. Try the actions too. A revert in the sample only shows a preview, because the sample shop's code can't be changed.</p>
+        </li>
+      </ol>
+
+      <section class="track" data-section="track-real" aria-labelledby="real-title">
+        <p class="track-kicker">Ten minutes</p>
+        <h2 id="real-title">Use it on your own code</h2>
+        <p>For your real incidents, Traceline also needs to read the code your team merges. You need to be an admin of the Bitbucket workspace.</p>
+      </section>
+      <ol class="steps" data-section="steps-real">
+        <li>
+          <h2>Install Traceline for Bitbucket</h2>
+          <p>It is a separate app, because Atlassian keeps the two apart. Choose the workspace that holds your code. Traceline loads the last 30 days of merged changes, then records new ones as they merge.</p>
+          <p><a class="button" href="https://developer.atlassian.com/console/install/bf45e833-2f84-4534-8d0c-2ed397dfd165?signature=AYABeGamTh5juCmPypK6qIPTvn0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBGUxBh2iUIFaVfiZ%2Bd%2FJA3AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJON3LTXVCWsxdiTvQIBEIA7dznQPchuK18QqzsZngdW5VQCY53XoERYJmRtBraibplEGmKYbBPQp%2B1%2FF5UMmDWOzVyNommncJYR4OUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFVfKGaI9M2Xl2xuKheZgElAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMEyI%2FI0ox3qroeDPSAgEQgDscbTXPHRxei%2B7Na57iW5JBoKJpFgCIf90xf7Y0XPsiHTvUr%2BJcSLABWhHe8c8CgIVMhonOq2MaYmT4ywAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARDhRKGuaAzpSAx59rg%2BLWkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy4iRBu3Uxast%2BNqjECARCAO0Pzhc25eTTCIB9tghyzqm3rz6mCc%2FzDdyop0fAgD3OYxFxHLkhej1YGB9ouCo%2BhS2nrLDZzAakxGmrAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJDyHGxvIAYu4WeC1fyuGiD%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIE%2BE%2F5Jyc%2FWj%2FyNKSPBLJ5V0BBfxMiq%2FGNEWDSD6zqcYSPhDNfyNHT3WGUHd7faVRqtwbq88KlPglw6kL%2BvRXpRIY%3D&amp;product=bitbucket">Install for Bitbucket</a></p>
         </li>
         <li>
           <h2>Check that the two are connected</h2>
-          <p>If the same person installed both apps, they connect on their own. If not, open <b>Traceline</b> in the Bitbucket workspace settings and create a code. A Jira admin pastes it in Jira under <b>Apps</b>, <b>Traceline</b>. The code works once.</p>
+          <p>If the same person installed both apps, they connect on their own. If not, open <b>Traceline</b> in the Bitbucket workspace settings and create a code. A Jira admin pastes it into the Traceline settings in Jira. The code works once.</p>
         </li>
         <li>
           <h2>Choose what it watches</h2>
-          <p>In the same Jira settings, pick your incident projects and priorities. New tickets that match are investigated without anyone asking. Pick your support projects too, and set how many matching reports should open an incident.</p>
+          <p>In the Traceline settings, pick your incident projects and priorities. New tickets that match are investigated without anyone asking. Pick your support projects too, and set how many matching reports should open an incident.</p>
           <p>Not ready to let it act? Turn on <b>Shadow mode</b>. It investigates as usual but changes nothing.</p>
         </li>
         <li>
-          <h2>Try it on a ticket</h2>
-          <p>Open an incident in Jira and assign it to <b>Traceline</b>, or open the Traceline panel on the ticket and choose <b>Investigate this ticket</b>. Most investigations finish in under a minute. You can ask follow-up questions in Rovo chat.</p>
+          <h2>Try it on a real ticket</h2>
+          <p>Assign an incident to <b>Traceline</b>, or open the Traceline panel on the ticket and choose <b>Investigate this ticket</b>. You can ask follow-up questions in Rovo chat.</p>
           <p>The clearer the ticket, the better the answer. An error code, the name of the service and the time it started help the most.</p>
         </li>
       </ol>

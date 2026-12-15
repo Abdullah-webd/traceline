@@ -47,14 +47,18 @@ Logs and metrics as evidence, next to code, documents and tickets.
 
 ### Testing instructions for judges
 
-1. Install the Jira app from the link below, then the same app for Confluence, then the Bitbucket app.
-2. Merge a pull request in a connected repository, or use one from the last 30 days.
-3. Create a Jira ticket that describes a failure the change could cause. Include an error code or the service name.
-4. Assign it to Traceline, or open the Traceline panel and choose **Investigate this ticket**.
+The quickest test takes about three minutes and needs only a Jira site where you are an admin. A free developer site works: https://go.atlassian.com/cloud-dev
 
-Full steps: https://engine-production-9447161e.up.railway.app/setup/
+1. Open the install link for Jira (on the guide below), choose your site and approve the permissions. Keep Confluence ticked if the site has it.
+2. Go to admin.atlassian.com, open your site, then **Connected apps**. Find **Traceline**, open its **…** menu and choose **Configure**.
+3. Under **Try it with a sample incident**, pick an incident and a project, then choose **Create the sample incident**. Traceline creates the incident and a few customer reports, labelled `traceline-sample`, and starts investigating.
+4. Open the incident and find the **Traceline** panel. In about half a minute it names the pull request behind the problem, quotes the lines, and links to the sample shop's code and runbooks. Try the actions. A revert in the sample only shows a preview.
 
-> To fill in: the install links (they exist after a production deploy with sharing switched on), the video link, and the bonus categories you want to enter.
+To use it on your own code, also install the Bitbucket app. The guide has the link and steps.
+
+Guide with both install links: https://engine-production-9447161e.up.railway.app/setup/
+
+> To fill in: the video link, and the bonus categories you want to enter.
 
 ## Marketplace listing
 

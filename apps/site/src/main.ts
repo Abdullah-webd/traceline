@@ -239,5 +239,15 @@ function inner() {
     gsap.fromTo(part, { "--pull": 0 }, { "--pull": 1, duration: 1.2, scrollTrigger: on(part, "top 92%") });
   for (const title of all(".policy h2"))
     gsap.from(title, { yPercent: 60, autoAlpha: 0, scrollTrigger: on(title, "top 92%") });
+  for (const track of all(".track")) {
+    gsap.from(track.querySelector("h2"), { yPercent: 50, autoAlpha: 0, scrollTrigger: on(track, "top 85%") });
+    gsap.from(track.querySelectorAll("p"), {
+      y: 16,
+      autoAlpha: 0,
+      stagger: 0.08,
+      delay: 0.1,
+      scrollTrigger: on(track, "top 85%"),
+    });
+  }
   if (document.querySelector(".after h2")) heading(".after h2");
 }
