@@ -171,6 +171,60 @@ legend {
   border-radius: 50%;
   background: var(--on-brand);
 }
+.sample {
+  display: grid;
+  gap: 16px;
+}
+.choices {
+  display: grid;
+  gap: 8px;
+}
+.choice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  cursor: pointer;
+  border: 1px solid var(--ds-border, #0b120e24);
+  border-radius: 6px;
+  background: var(--ds-surface, #fff);
+  transition:
+    border-color 200ms var(--out),
+    background-color 200ms var(--out),
+    transform 120ms var(--out);
+}
+.choice > span {
+  display: grid;
+  gap: 2px;
+}
+.choice input {
+  margin-top: 3px;
+  accent-color: var(--ds-border-selected, #1868db);
+}
+.choice:active {
+  transform: scale(0.99);
+}
+.choice:has(input:checked) {
+  border-color: var(--ds-border-selected, #1868db);
+  background: var(--ds-background-selected, #e9f2fe);
+}
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    border-color: var(--ds-border-bold, #7d818a);
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .services {
   display: grid;
   gap: 8px;

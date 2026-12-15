@@ -101,7 +101,7 @@ export async function answer(input: ChatInput): Promise<string> {
   const [dossier, evidence, ports, past] = await Promise.all([
     dossierOf(run.id),
     evidenceOf(run.id),
-    livePorts(tenant, input.accountId, run.issueKey.replace(/-\d+$/, "")),
+    livePorts(tenant, input.accountId, run.issueKey.replace(/-\d+$/, ""), run.issueId),
     db().select().from(turns).where(eq(turns.contextId, input.contextId)).orderBy(asc(turns.createdAt)),
   ]);
   const budget = new Budget(0.25, 90_000);

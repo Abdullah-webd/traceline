@@ -2,7 +2,7 @@ import type { TenantConfig } from "@traceline/contracts";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useCallback, useEffect, useId, useState } from "react";
 import { call, messageOf } from "../shared/api.ts";
-import { Button, ease, Notice, Skeleton, settle, when } from "../shared/ui.tsx";
+import { Button, ease, Link, Notice, Skeleton, settle, when } from "../shared/ui.tsx";
 import { Picker } from "./picker.tsx";
 import "./settings.css";
 
@@ -21,6 +21,22 @@ interface State {
   bitbucket: Bitbucket | null;
   spentTodayUsd: number;
   activity: { type: string; payload: Record<string, unknown>; at: string }[];
+  samples?: Samples;
+}
+interface SampleOption {
+  id: string;
+  name: string;
+  pitch: string;
+}
+interface RecentSample {
+  issueKey: string;
+  url: string;
+  name: string;
+  createdAt: string;
+}
+interface Samples {
+  options: SampleOption[];
+  recent: RecentSample[];
 }
 
 export function Settings() {
@@ -86,6 +102,20 @@ export function Settings() {
 
   return (
     <div className="settings">
+      {state.samples && (
+        <Group
+          index={0}
+          title="Try it with a sample incident"
+          about="No incident to hand? Traceline creates a real incident and the customer reports behind it in a project you choose, then investigates it. The code and past postmortems it reads come from a sample shop, so nothing else needs to be connected."
+        >
+          <Sample
+            samples={state.samples}
+            projects={state.projects}
+            onCreated={(recent) => setState((s) => (s?.samples ? { ...s, samples: { ...s.samples, recent } } : s))}
+          />
+        </Group>
+      )}
+
       <Group index={0} title="Bitbucket" about="Traceline reads merged code here and opens reverts for review.">
         <Connection
           bitbucket={state.bitbucket}
@@ -339,6 +369,7 @@ const verbs: Record<string, string> = {
   "bitbucket.disconnected": "Bitbucket disconnected",
   "spike.incident": "Incident created from customer reports",
   "spike.shadow": "Shadow mode: would have created an incident",
+  "sample.created": "Sample incident created",
 };
 function describe({ type, payload }: State["activity"][number]): string {
   const known = verbs[type];
@@ -438,6 +469,98 @@ function Connection({
         </motion.form>
       )}
     </AnimatePresence>
+  );
+}
+
+function Sample({
+  samples,
+  projects,
+  onCreated,
+}: {
+  samples: Samples;
+  projects: { key: string; name: string }[];
+  onCreated: (recent: RecentSample[]) => void;
+}) {
+  const [choice, setChoice] = useState(samples.options[0]?.id ?? "");
+  const [project, setProject] = useState(projects[0]?.key ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ issueKey: string; url: string; reports: string[] } | null>(null);
+  const projectId = useId();
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await call<{ issueKey: string; url: string; reports: string[]; recent: RecentSample[] }>(
+        "/jira/admin/sample",
+        { projectKey: project, sample: choice },
+      );
+      setCreated(result);
+      onCreated(result.recent);
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!projects.length)
+    return <Notice tone="warning">Create a Jira project first. The sample incident needs one to live in.</Notice>;
+  return (
+    <div className="sample">
+      <fieldset className="choices">
+        <legend className="visually-hidden">Sample incident</legend>
+        {samples.options.map((o) => (
+          <label key={o.id} className="choice">
+            <input type="radio" name="sample" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} />
+            <span>
+              <strong>{o.name}</strong>
+              <span className="subtle">{o.pitch}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="field">
+        <label htmlFor={projectId}>Create the tickets in</label>
+        <select id={projectId} value={project} onChange={(e) => setProject(e.target.value)}>
+          {projects.map((p) => (
+            <option key={p.key} value={p.key}>
+              {p.name} ({p.key})
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="row">
+        <Button look="primary" onClick={create} busy={busy} disabled={!choice || !project}>
+          Create the sample incident
+        </Button>
+      </div>
+      <AnimatePresence initial={false}>
+        {created && (
+          <motion.div key={created.issueKey} {...settle()} exit={{ opacity: 0 }}>
+            <Notice tone="success">
+              Created <Link href={created.url}>{created.issueKey}</Link>
+              {created.reports.length > 0 && ` and ${created.reports.length} customer reports`}. Traceline is
+              investigating it now: open the ticket and look at the Traceline panel. It takes about half a minute.
+            </Notice>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {error && <Notice tone="error">{error}</Notice>}
+      {samples.recent.length > 0 && (
+        <ul className="activity">
+          {samples.recent.map((r) => (
+            <li key={r.issueKey}>
+              <span>
+                <Link href={r.url}>{r.issueKey}</Link> {r.name}
+              </span>
+              <time className="faint" dateTime={r.createdAt}>
+                {when(r.createdAt)}
+              </time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

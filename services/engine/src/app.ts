@@ -18,6 +18,7 @@ import { type AppEnv, forgeAuth } from "./routes/auth.ts";
 import { bitbucketEvents, jiraEvents } from "./routes/forge.ts";
 import { mcp } from "./routes/mcp.ts";
 import { panel } from "./routes/panel.ts";
+import { samplePages } from "./routes/sample-pages.ts";
 import { workspacePage } from "./routes/workspace.ts";
 
 // dist/index.js and src/app.ts both sit one level below the package root.
@@ -54,9 +55,14 @@ export function createApp() {
   app.route("/bitbucket/events", bitbucketEvents);
   app.route("/bitbucket/page", workspacePage);
 
-  if (existsSync(PUBLIC)) {
+  const site = existsSync(PUBLIC);
+  if (site) {
     app.use(compress());
     app.use(secureHeaders({ xFrameOptions: "DENY", referrerPolicy: "strict-origin-when-cross-origin" }));
+  }
+  app.get("/sample", (c) => c.redirect("/sample/", 301));
+  app.route("/sample/", samplePages);
+  if (site) {
     app.use(
       serveStatic({
         root: PUBLIC,

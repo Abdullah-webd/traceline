@@ -25,6 +25,9 @@ const Env = z.object({
   LANGFUSE_PUBLIC_KEY: z.string().optional(),
   LANGFUSE_SECRET_KEY: z.string().optional(),
   LANGFUSE_BASE_URL: z.string().optional(),
+  /** Where this engine is reached from outside, for links in tickets. Railway sets the domain itself. */
+  PUBLIC_URL: z.string().url().optional(),
+  RAILWAY_PUBLIC_DOMAIN: z.string().optional(),
   /** Off unless set to "true": traces then include ticket text, pages and code. */
   TRACE_CONTENT: z
     .string()
@@ -44,4 +47,11 @@ export function env(): Env {
     cached = parsed.data;
   }
   return cached;
+}
+
+export function publicUrl(): string {
+  const e = env();
+  if (e.PUBLIC_URL) return e.PUBLIC_URL.replace(/\/$/, "");
+  if (e.RAILWAY_PUBLIC_DOMAIN) return `https://${e.RAILWAY_PUBLIC_DOMAIN}`;
+  return `http://localhost:${e.PORT}`;
 }

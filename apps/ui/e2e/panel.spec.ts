@@ -144,3 +144,11 @@ test("shows the finished report without motion when the person prefers that", as
   await expect(page.getByText("OPS-1 created")).toBeVisible();
   await expect(page.getByText("OPS-1 created").locator("xpath=ancestor::li")).toHaveCSS("opacity", "1");
 });
+
+test("says when a ticket is a sample, without asking for Bitbucket", async ({ page, engine }) => {
+  await engine({ [STATE]: { ...state(null, false), sample: true } });
+  await page.goto("/panel/");
+  await expect(page.getByText("Sample incident.")).toBeVisible();
+  await expect(page.getByText("Bitbucket is not connected")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Investigate this ticket" })).toBeVisible();
+});

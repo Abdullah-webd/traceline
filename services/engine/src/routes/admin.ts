@@ -4,11 +4,13 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { ConfluenceClient } from "../atlassian/confluence.ts";
 import { JiraClient } from "../atlassian/jira.ts";
+import { saveToken } from "../auth/tokens.ts";
 import { db, schema } from "../db/client.ts";
-import { spentToday } from "../investigation/runs.ts";
+import { spentToday, start } from "../investigation/runs.ts";
 import { UserError } from "../lib/errors.ts";
 import { enqueue } from "../queue.ts";
-import { audit, type Tenant } from "../tenants.ts";
+import { createSample, SAMPLES, samplesOf } from "../sample/sample.ts";
+import { audit, issueUrl, type Tenant } from "../tenants.ts";
 import type { AppEnv } from "./auth.ts";
 
 async function connection(tenant: Tenant) {
@@ -34,12 +36,14 @@ async function connection(tenant: Tenant) {
 /** Jira settings page. The page itself is admin-only; the permission is checked again with the caller's own token. */
 export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountId: string } }>()
   .use(async (c, next) => {
-    const { principal } = c.get("forge");
+    const { principal, installationId } = c.get("forge");
     const token = c.get("tokens").user;
     if (!principal || !token) throw new UserError("Open Traceline from the Jira settings.", 403);
     const jira = new JiraClient(c.get("tenant").jiraApiBase, token);
     if (!(await jira.can("ADMINISTER")))
       throw new UserError("Only Jira admins can change the Traceline settings.", 403);
+    // A sample investigation runs later, with this person's permissions.
+    await saveToken(installationId, principal, token);
     c.set("jira", jira);
     c.set("accountId", principal);
     await next();
@@ -47,7 +51,7 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
   .post("/state", async (c) => {
     const tenant = c.get("tenant");
     const token = c.get("tokens").user as string;
-    const [projects, priorities, spaces, bitbucket, spent, activity] = await Promise.all([
+    const [projects, priorities, spaces, bitbucket, spent, activity, recentSamples] = await Promise.all([
       c.get("jira").projects(),
       c
         .get("jira")
@@ -64,8 +68,18 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
         .where(eq(schema.auditEvent.tenantId, tenant.id))
         .orderBy(desc(schema.auditEvent.at))
         .limit(15),
+      samplesOf(tenant),
     ]);
-    return c.json({ config: tenant.config, projects, priorities, spaces, bitbucket, spentTodayUsd: spent, activity });
+    return c.json({
+      config: tenant.config,
+      projects,
+      priorities,
+      spaces,
+      bitbucket,
+      spentTodayUsd: spent,
+      activity,
+      samples: { options: SAMPLES, recent: recentSamples },
+    });
   })
   .post("/config", async (c) => {
     const parsed = TenantConfig.safeParse(await c.req.json());
@@ -102,6 +116,31 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
       await enqueue("reconcile", { workspaceId: workspace.id }, { singletonKey: workspace.id });
     await audit(tenant, "bitbucket.connected", { workspace: workspace.slug }, { actor: c.get("accountId") });
     return c.json({ bitbucket: await connection(row as Tenant) });
+  })
+  .post("/sample", async (c) => {
+    const input = z.object({ projectKey: z.string().max(40), sample: z.string().max(40) }).parse(await c.req.json());
+    const tenant = c.get("tenant");
+    const accountId = c.get("accountId");
+    const sample = await createSample({
+      tenant,
+      jira: c.get("jira"),
+      accountId,
+      projectKey: input.projectKey,
+      sampleId: input.sample,
+    });
+    const { investigation } = await start({
+      tenant,
+      issue: { id: sample.issueId, key: sample.issueKey },
+      trigger: "sample",
+      accountId,
+    });
+    return c.json({
+      issueKey: sample.issueKey,
+      url: issueUrl(tenant, sample.issueKey),
+      reports: sample.reportKeys,
+      investigationId: investigation.id,
+      recent: await samplesOf(tenant),
+    });
   })
   .post("/disconnect", async (c) => {
     const tenant = c.get("tenant");

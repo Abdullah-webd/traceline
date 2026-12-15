@@ -294,3 +294,25 @@ export const auditEvent = pgTable(
   },
   (t) => [index("audit_event_investigation").on(t.tenantId, t.investigationId, t.at)],
 );
+
+/** A ticket Traceline created from the sample shop, so anyone can try it without their own code. */
+export const sampleIncident = pgTable(
+  "sample_incident",
+  {
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenant.id, { onDelete: "cascade" }),
+    issueId: text("issue_id").notNull(),
+    issueKey: text("issue_key").notNull(),
+    scenario: text().notNull(),
+    /** When the sample problem started: the shop's history is placed before it. */
+    startedAt: at("started_at").notNull(),
+    reportKeys: jsonb("report_keys").$type<string[]>().notNull().default([]),
+    createdBy: text("created_by"),
+    createdAt: at("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tenantId, t.issueId] }),
+    index("sample_incident_created").on(t.tenantId, t.createdAt),
+  ],
+);

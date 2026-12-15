@@ -95,7 +95,7 @@ const tools: Record<string, (caller: Caller, input: Input) => Promise<unknown>> 
   },
   async "find-suspects"(caller, input) {
     const issue = await ticket(caller, input);
-    const ports = await livePorts(caller.tenant, caller.accountId, issue.projectKey);
+    const ports = await livePorts(caller.tenant, caller.accountId, issue.projectKey, issue.id);
     const created = new Date(issue.createdAt);
     const from = new Date(created.getTime() - caller.tenant.config.lookbackHours * 3_600_000);
     const query = input.query?.trim();

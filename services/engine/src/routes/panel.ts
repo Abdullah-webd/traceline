@@ -4,6 +4,7 @@ import { actionView } from "../actions/view.ts";
 import { saveToken } from "../auth/tokens.ts";
 import { active, cancel, latest, start, view } from "../investigation/runs.ts";
 import { UserError } from "../lib/errors.ts";
+import { sampleFor } from "../sample/sample.ts";
 import type { AppEnv } from "./auth.ts";
 
 /** The issue panel. Ticket and person come from the signed token, never from the request. */
@@ -18,10 +19,14 @@ export const panel = new Hono<AppEnv & { Variables: { accountId: string; issue: 
   })
   .post("/state", async (c) => {
     const tenant = c.get("tenant");
-    const run = await latest(tenant.id, c.get("issue").id);
+    const [run, sample] = await Promise.all([
+      latest(tenant.id, c.get("issue").id),
+      sampleFor(tenant.id, c.get("issue").id),
+    ]);
     return c.json({
       investigation: run ? await view(run, tenant) : null,
       connected: { bitbucket: tenant.bbWorkspaceId !== null },
+      sample: sample !== null,
       shadowMode: tenant.config.shadowMode,
     });
   })

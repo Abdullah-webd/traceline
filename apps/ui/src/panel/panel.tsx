@@ -9,6 +9,8 @@ import "./panel.css";
 interface State {
   investigation: InvestigationView | null;
   connected: { bitbucket: boolean };
+  /** A sample incident: the code and wiki come from Traceline's sample shop. */
+  sample?: boolean;
   shadowMode: boolean;
 }
 
@@ -105,6 +107,12 @@ export function Panel() {
   return (
     <div className="panel">
       {error && <Notice tone="error">{error}</Notice>}
+      {state.sample && (
+        <Notice tone="info">
+          Sample incident. Traceline reads these real tickets, and the sample shop's code and postmortems in place of
+          your own.
+        </Notice>
+      )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={stage}
@@ -121,7 +129,7 @@ export function Panel() {
                 Traceline reads this ticket, the code merged before it, past postmortems and similar customer reports.
                 It usually takes about half a minute.
               </p>
-              {!state.connected.bitbucket && (
+              {!state.connected.bitbucket && !state.sample && (
                 <Notice tone="warning">
                   Bitbucket is not connected, so Traceline cannot check code changes. A Jira admin can connect it under
                   Apps, Traceline settings.

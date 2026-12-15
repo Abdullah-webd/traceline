@@ -35,7 +35,7 @@ export async function spentToday(tenantId: string): Promise<number> {
 export async function start(input: {
   tenant: Tenant;
   issue: { id: string; key: string };
-  trigger: "assigned" | "chat" | "panel" | "auto" | "spike" | "mcp";
+  trigger: "assigned" | "chat" | "panel" | "auto" | "spike" | "mcp" | "sample";
   accountId: string | null;
 }): Promise<{ investigation: Investigation; joined: boolean }> {
   const { tenant, issue } = input;
@@ -175,7 +175,7 @@ export async function execute(id: string): Promise<void> {
           input: { issueKey: run.issueKey, trigger: run.trigger, promptVersion: PROMPT_VERSION },
         });
         const tenant = await tenantById(run.tenantId);
-        const ports = await livePorts(tenant, run.actorAccountId, run.issueKey.replace(/-\d+$/, ""));
+        const ports = await livePorts(tenant, run.actorAccountId, run.issueKey.replace(/-\d+$/, ""), run.issueId);
         const result = await investigate({
           issue: await ports.issues.issue(run.issueKey),
           ports,

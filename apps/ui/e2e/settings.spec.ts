@@ -11,6 +11,13 @@ const admin = {
   bitbucket: null,
   spentTodayUsd: 0.42,
   activity: [{ type: "spike.incident", payload: { issueKey: "OPS-2" }, at: "2026-12-12T20:00:00.000Z" }],
+  samples: {
+    options: [
+      { id: "token-expired", name: "Card payments declined", pitch: "Saved cards fail." },
+      { id: "duplicate-email", name: "The same email sent many times", pitch: "Eight copies of one email." },
+    ],
+    recent: [],
+  },
 };
 const connected = {
   workspace: "traceline-labs",
@@ -103,4 +110,30 @@ test("the Bitbucket page creates a code and notices the connection", async ({ pa
   await page.getByRole("button", { name: "Disconnect" }).click();
   await page.getByRole("button", { name: "Disconnect" }).click();
   await expect(page.getByRole("heading", { name: "Connect to Jira" })).toBeVisible();
+});
+
+test("creates a sample incident in the chosen project", async ({ page, engine }) => {
+  const calls = await engine({
+    "/jira/admin/state": admin,
+    "/jira/admin/sample": ({ projectKey }: Record<string, unknown>) => ({
+      issueKey: `${projectKey}-9`,
+      url: `https://site.example/browse/${projectKey}-9`,
+      reports: [`${projectKey}-7`, `${projectKey}-8`],
+      investigationId: "run-9",
+      recent: [
+        {
+          issueKey: `${projectKey}-9`,
+          url: "#",
+          name: "The same email sent many times",
+          createdAt: "2026-12-12T20:00:00.000Z",
+        },
+      ],
+    }),
+  });
+  await page.goto("/admin/");
+  await page.getByRole("radio", { name: /The same email sent many times/ }).check();
+  await page.getByLabel("Create the tickets in").selectOption("HELP");
+  await page.getByRole("button", { name: "Create the sample incident" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Created HELP-9" })).toContainText("2 customer reports");
+  expect(calls.get("/jira/admin/sample")).toEqual([{ projectKey: "HELP", sample: "duplicate-email" }]);
 });

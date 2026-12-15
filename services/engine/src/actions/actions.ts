@@ -16,6 +16,7 @@ import { UserError } from "../lib/errors.ts";
 import { announce } from "../lib/events.ts";
 import { log } from "../lib/log.ts";
 import { ask, Budget } from "../llm/client.ts";
+import { sampleChanges, sampleFor } from "../sample/sample.ts";
 import { audit, bitbucketFor, confluenceAs, issueUrl, jiraAs, type Tenant } from "../tenants.ts";
 import { postmortemStorage, writePostmortem } from "./postmortem.ts";
 import { planRevert, type RevertPlan } from "./revert.ts";
@@ -57,6 +58,8 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 async function revertPlan(
   ctx: Context,
 ): Promise<{ change: Change; plan: RevertPlan; bb: Awaited<ReturnType<typeof bitbucketFor>> }> {
+  if (await sampleFor(ctx.tenant.id, ctx.run.issueId))
+    throw new UserError("The sample shop's code cannot be changed, so this revert is a preview only.", 409);
   const workspaceId = ctx.tenant.bbWorkspaceId;
   if (!workspaceId)
     throw new UserError("Bitbucket is not connected. A Jira admin can connect it in the Traceline settings.");
@@ -331,6 +334,26 @@ export async function preview(ctx: Context): Promise<ActionPreview> {
   };
   switch (action.type) {
     case "revert_pr": {
+      const sample = await sampleFor(tenant.id, run.issueId);
+      if (sample) {
+        const { changeId } = z.object({ changeId: z.string() }).parse(action.payload);
+        const change = sampleChanges(sample).find((c) => c.id === changeId);
+        if (!change) throw new UserError("The suspect change is not in the sample shop.", 404);
+        return {
+          ...base,
+          effect:
+            "This is the sample shop's code, which lives on Traceline's server and not in your Bitbucket, so nothing will be opened. With your own repositories connected, confirming opens this revert as a pull request for review. It is never merged.",
+          fields: [
+            { label: "Repository", value: `${change.repo} (sample shop)` },
+            { label: "Branch", value: `traceline/revert-pr-${change.prId}` },
+            { label: "Pull request", value: `Revert PR #${change.prId}: ${change.title}` },
+            { label: "Files", value: change.files.map((f) => f.path).join(", ") },
+          ],
+          diff: change.diff.slice(0, 20_000),
+          warnings: ["Preview only: the sample shop's code cannot be changed."],
+          confirmToken: "",
+        };
+      }
       const { change, plan, bb } = await revertPlan(ctx);
       const blocked = plan.blockers.length > 0;
       return {

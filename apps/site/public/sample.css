@@ -1,0 +1,210 @@
+/* The sample shop: a quiet reference room in the site's colours. Loaded as is, outside the build. */
+:root {
+  --night: #0a2a20;
+  --ink: #0b241b;
+  --paper: #e1e9dd;
+  --tag: #b4c8ad;
+  --cord: #ff6b35;
+  --soft: #3d574b;
+  --pad: clamp(1.25rem, 4vw, 4rem);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 1.0625rem / 1.55 "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--cord);
+  text-underline-offset: 0.2em;
+  transition: color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: #b5401a;
+  }
+}
+a:focus-visible {
+  outline: 2px solid var(--cord);
+  outline-offset: 3px;
+}
+.bar {
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1rem var(--pad);
+  background: var(--night);
+  color: var(--paper);
+  font-size: 0.95rem;
+}
+.bar a {
+  text-decoration: none;
+}
+.mark {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) var(--pad) 3rem;
+  animation: settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+main > * + * {
+  margin-top: 1.25rem;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main {
+    animation: none;
+  }
+}
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 22ch;
+}
+h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+  margin-top: 2.5rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+.lede {
+  font-size: 1.15rem;
+  max-width: 60ch;
+}
+.meta {
+  color: var(--soft);
+}
+.add {
+  color: #1d6b3a;
+}
+.del {
+  color: #a3341a;
+}
+.repos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.repos article {
+  background: #fff8;
+  border-top: 3px solid var(--night);
+  padding: 1rem 1.1rem 1.2rem;
+}
+.repos article > p {
+  color: var(--soft);
+  font-size: 0.95rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.repos ol {
+  list-style: none;
+  padding: 0;
+  font-size: 0.92rem;
+}
+.repos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid #0b241b1a;
+}
+.repos li span {
+  color: var(--soft);
+  white-space: nowrap;
+}
+.pages {
+  list-style: none;
+  padding: 0;
+  columns: 2 20rem;
+}
+.pages li {
+  break-inside: avoid;
+  padding: 0.35rem 0;
+}
+.pages span {
+  display: inline-block;
+  min-width: 6.5rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--soft);
+}
+.wiki {
+  max-width: 64ch;
+}
+.wiki > * + * {
+  margin-top: 0.8rem;
+}
+.wiki h2 {
+  margin-top: 2rem;
+}
+.diff {
+  background: var(--night);
+  color: var(--paper);
+  padding: 1rem 0;
+  overflow-x: auto;
+  font:
+    0.85rem / 1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  border-radius: 4px;
+}
+.diff span {
+  display: block;
+  padding: 0 1rem;
+  white-space: pre;
+}
+.diff .file {
+  color: var(--tag);
+  font-weight: 600;
+}
+.diff .hunk {
+  color: #8fb0a2;
+}
+.diff .add {
+  background: #2e7d4f40;
+  color: #c9f2d6;
+}
+.diff .del {
+  background: #c2452340;
+  color: #ffd2c4;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.9em;
+}
+footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem var(--pad) 3rem;
+  color: var(--soft);
+  font-size: 0.9rem;
+  border-top: 1px solid #0b241b1a;
+}
