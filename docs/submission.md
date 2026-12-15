@@ -49,9 +49,9 @@ Logs and metrics as evidence, next to code, documents and tickets.
 
 The quickest test takes about three minutes and needs only a Jira site where you are an admin. A free developer site works: https://go.atlassian.com/cloud-dev
 
-1. Open the install link for Jira (on the guide below), choose your site and approve the permissions. Keep Confluence ticked if the site has it.
-2. Go to admin.atlassian.com, open your site, then **Connected apps**. Find **Traceline**, open its **…** menu and choose **Configure**.
-3. Under **Try it with a sample incident**, pick an incident and a project, then choose **Create the sample incident**. Traceline creates the incident and a few customer reports, labelled `traceline-sample`, and starts investigating.
+1. Open the install link for Jira (on the guide below), choose your site and approve the permissions. Keep Confluence ticked if the site has it. On a brand-new site, if Confluence says the install failed, choose Install again a minute later.
+2. On the guide, type your site's name and choose **Open the settings**.
+3. Under **Try it with a sample incident**, pick an incident and a project, then choose **Create the sample incident**. A brand-new site needs a space of your own first: in Jira, choose **Create** and make one from any template. Traceline creates the incident and a few customer reports, labelled `traceline-sample`, and starts investigating.
 4. Open the incident and find the **Traceline** panel. In about half a minute it names the pull request behind the problem, quotes the lines, and links to the sample shop's code and runbooks. Try the actions. A revert in the sample only shows a preview.
 
 To use it on your own code, also install the Bitbucket app. The guide has the link and steps.

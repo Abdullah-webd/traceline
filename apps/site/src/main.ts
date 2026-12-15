@@ -251,3 +251,28 @@ function inner() {
   }
   if (document.querySelector(".after h2")) heading(".after h2");
 }
+
+/** The settings page lives at a fixed address on every site, so a site name is all a judge needs to reach it. */
+const SETTINGS_PATH =
+  "/jira/settings/apps/configure/8665af71-3b7f-4e57-b751-6521e50059ec/72691424-c966-484a-8870-4a9d5439ec05/static/traceline-settings/72691424-c966-484a-8870-4a9d5439ec05";
+
+for (const form of document.querySelectorAll<HTMLFormElement>("form[data-settings-link]")) {
+  const input = form.querySelector("input");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!input) return;
+    const site = input.value
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\.atlassian\.net.*$/, "")
+      .replace(/\/.*$/, "");
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(site)) {
+      input.setCustomValidity("Type the part before .atlassian.net, for example your-company.");
+      input.reportValidity();
+      return;
+    }
+    window.open(`https://${site}.atlassian.net${SETTINGS_PATH}`, "_blank", "noopener");
+  });
+  input?.addEventListener("input", () => input.setCustomValidity(""));
+}

@@ -11,6 +11,7 @@
       <section class="title" data-section="title">
         <h1><span class="line"><span>Try Traceline</span></span></h1>
         <p>Install it, create a sample incident and watch Traceline find the change that caused it. That takes about three minutes and needs no code of your own. You need to be an admin of a Jira site. A free developer site works.</p>
+        <p class="title-action"><a class="button" href="https://developer.atlassian.com/console/install/8665af71-3b7f-4e57-b751-6521e50059ec?signature=AYABeDfM%2FH%2Fziut47sPIaG22loYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB8kXsAYx5VLAEzKS1Zp4zIQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLNU5IQ0z1ViNtkpRgIBEIA7sMmJyrL1nUSarmqXJdyuP8tka%2Fdyq5W1lE7dF1aBlsGKQg%2FtF2KF%2B%2BV8OBkC%2F3qyAtL9M9pGj0W5%2Bj4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE4J2EYGksMdVzlOURItXNDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMlkMKrIj9nl3%2FWPNZAgEQgDtD2po5mIcIOGBr6db4nlUsAywmgUKG1r84OmU573A0YS8mYO0LoYEXeIO6SYR9jUf4bCnjcZ41KiaRdgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEATg2hLW2CK4%2BDH%2FUUxv2oAkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwLQB4i2E8nUjlDbNgCARCAO6ntoAL19CGVvAMY56n05HIu%2B8%2B%2Fa3B%2BIqvP228Df3rpmODASQ%2Fzkau8vscJuMpOnc6dd2u1T25Cl3W5AgAAAAAMAAAQAAAAAAAAAAAAAAAAAIZTfeQVCBuYA%2FNQ7PGJYIL%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLHAFV94tHW9hlYI66DER8Z0UXFCnXcQrarRbSr6ffMx3pHESDlthDvTNd4tfYZPK2BzTYl305BujFRP7PdUqQ2iLY%3D&amp;product=jira&amp;product=confluence">Install for Jira</a></p>
       </section>
 
       <section class="track" data-section="track-sample" aria-labelledby="sample-title">
@@ -22,16 +23,24 @@
         <li>
           <h2>Install Traceline for Jira</h2>
           <p>Open the link, choose your site, and approve the permissions. Keep Confluence ticked if your site has it. Traceline uses Confluence to find past postmortems and to draft new ones.</p>
+          <p>On a brand-new site, Confluence can report <b>Installation failed</b> while the site is still being set up. Choose <b>Install</b> again a minute later.</p>
           <p><a class="button" href="https://developer.atlassian.com/console/install/8665af71-3b7f-4e57-b751-6521e50059ec?signature=AYABeDfM%2FH%2Fziut47sPIaG22loYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB8kXsAYx5VLAEzKS1Zp4zIQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLNU5IQ0z1ViNtkpRgIBEIA7sMmJyrL1nUSarmqXJdyuP8tka%2Fdyq5W1lE7dF1aBlsGKQg%2FtF2KF%2B%2BV8OBkC%2F3qyAtL9M9pGj0W5%2Bj4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE4J2EYGksMdVzlOURItXNDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMlkMKrIj9nl3%2FWPNZAgEQgDtD2po5mIcIOGBr6db4nlUsAywmgUKG1r84OmU573A0YS8mYO0LoYEXeIO6SYR9jUf4bCnjcZ41KiaRdgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEATg2hLW2CK4%2BDH%2FUUxv2oAkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwLQB4i2E8nUjlDbNgCARCAO6ntoAL19CGVvAMY56n05HIu%2B8%2B%2Fa3B%2BIqvP228Df3rpmODASQ%2Fzkau8vscJuMpOnc6dd2u1T25Cl3W5AgAAAAAMAAAQAAAAAAAAAAAAAAAAAIZTfeQVCBuYA%2FNQ7PGJYIL%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLHAFV94tHW9hlYI66DER8Z0UXFCnXcQrarRbSr6ffMx3pHESDlthDvTNd4tfYZPK2BzTYl305BujFRP7PdUqQ2iLY%3D&amp;product=jira&amp;product=confluence">Install for Jira</a></p>
           <p>No site to try it on? <a class="text" href="https://go.atlassian.com/cloud-dev">Create a free Atlassian developer site</a>, then come back to this step.</p>
         </li>
         <li>
           <h2>Open the Traceline settings</h2>
-          <p>Go to <b>admin.atlassian.com</b>, open your site, then <b>Connected apps</b>. Find <b>Traceline</b>, open its <b>…</b> menu and choose <b>Configure</b>.</p>
+          <p>Type your site's name and open the settings straight away.</p>
+          <form class="site-form" data-settings-link>
+            <label for="site-name">Your site</label>
+            <span class="site-field"><span>https://</span><input id="site-name" name="site" required autocomplete="off" spellcheck="false" placeholder="your-site"><span>.atlassian.net</span></span>
+            <button class="button" type="submit">Open the settings</button>
+          </form>
+          <p>Or go to <b>admin.atlassian.com</b>, open your site, then <b>Connected apps</b>. Find <b>Traceline</b>, open its <b>…</b> menu and choose <b>Configure</b>.</p>
         </li>
         <li>
           <h2>Create a sample incident</h2>
           <p>At the top of the settings page, under <b>Try it with a sample incident</b>, pick one of the three incidents and the project the tickets should go in. Then choose <b>Create the sample incident</b>.</p>
+          <p>The list shows only spaces where you can edit tickets, because Jira shows the Traceline panel only to people who can. A brand-new site has none of its own yet, and the settings will say so. Open Jira, choose <b>Create</b> and make a space from any template, then reload the settings page.</p>
           <p>Traceline creates the incident and two or three customer reports, all labelled <b>traceline-sample</b>, and starts investigating straight away.</p>
         </li>
         <li>

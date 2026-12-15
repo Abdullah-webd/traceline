@@ -902,3 +902,55 @@ nav a[aria-current]::after {
     animation: none !important;
   }
 }
+
+/* The setup page's site-name form */
+.title-action {
+  margin-top: 1.6rem;
+}
+.site-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 38rem;
+  margin-block: 0.4rem 1rem;
+}
+.site-form label {
+  font-weight: 620;
+}
+.site-field {
+  display: flex;
+  align-items: center;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font-size: 1.05rem;
+  transition: box-shadow 0.2s var(--out);
+}
+.site-field:focus-within {
+  box-shadow: 0 0 0 3px var(--cord);
+}
+.site-field span {
+  padding-inline: 0.7rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+.site-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.site-form .button {
+  justify-self: start;
+  border: 0;
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .site-field span:first-child {
+    display: none;
+  }
+}
