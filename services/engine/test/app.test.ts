@@ -104,6 +104,13 @@ vi.stubGlobal("fetch", async (input: URL | string, init: RequestInit = {}) => {
   if (path.endsWith("/mypermissions"))
     return ok({ permissions: { ADMINISTER: { havePermission: who === "user-alice" } } });
   if (path.includes("/properties/")) return ok({});
+  if (url.pathname.endsWith("/wiki/api/v2/spaces"))
+    return ok({
+      results: [
+        { id: "1", key: "~alice", name: "Alice's space" },
+        { id: "2", key: "ENG", name: "Engineering" },
+      ],
+    });
   return ok({ message: `unexpected ${path}` }, 404);
 });
 
@@ -342,6 +349,14 @@ describe("panel", () => {
       .from(schema.auditEvent)
       .where(eq(schema.auditEvent.type, "action.done.link_duplicates"));
     expect(audit[0]?.actor).toBe("alice");
+  });
+
+  it("names a team space for the postmortem draft when none is chosen", async () => {
+    const run = await investigated();
+    const draft = run.actions.find((a: { type: string }) => a.type === "postmortem_draft");
+    const preview = await json(call(`/jira/panel/actions/${draft.id}/preview`, {}, ui));
+    expect(preview.fields).toContainEqual({ label: "Space", value: "Engineering" });
+    expect(preview.warnings.join(" ")).toContain("uses Engineering");
   });
 
   it("needs a confirmation made for that person", async () => {

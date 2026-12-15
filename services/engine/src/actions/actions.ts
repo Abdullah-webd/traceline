@@ -274,13 +274,26 @@ async function runStatus(ctx: Context, message: string): Promise<Result> {
 }
 
 /* ---------- Postmortem ---------- */
+/**
+ * The space set in the settings. When none is set and a person is acting, the first team space they can
+ * open (personal spaces, whose keys start with "~", only if there is nothing else): the preview names it,
+ * so they see where the draft goes before they confirm. The app writing on its own (accountId null)
+ * never guesses.
+ */
 async function postmortemSpace(tenant: Tenant, accountId: string | null) {
   const key = tenant.config.postmortemSpace;
-  if (!key) throw new UserError("Choose a Confluence space for postmortems in the Traceline settings first.");
+  if (!key && !accountId)
+    throw new UserError("Choose a Confluence space for postmortems in the Traceline settings first.");
   const wiki = await confluenceAs(tenant, accountId);
-  const space = (await wiki.spaces()).find((s) => s.key === key);
-  if (!space) throw new UserError(`You do not have access to the Confluence space ${key}.`, 403);
-  return { wiki, space };
+  const spaces = await wiki.spaces();
+  if (key) {
+    const space = spaces.find((s) => s.key === key);
+    if (!space) throw new UserError(`You do not have access to the Confluence space ${key}.`, 403);
+    return { wiki, space, fromSettings: true };
+  }
+  const space = spaces.find((s) => !s.key.startsWith("~")) ?? spaces[0];
+  if (!space) throw new UserError("You cannot open any Confluence space, so there is nowhere to put the draft.", 403);
+  return { wiki, space, fromSettings: false };
 }
 
 /** accountId null means the app writes it, used when a ticket is resolved. */
@@ -411,10 +424,15 @@ export async function preview(ctx: Context): Promise<ActionPreview> {
         warnings: ["Customers can read this. Check it before you send it."],
       };
     case "postmortem_draft": {
-      const { space } = await postmortemSpace(tenant, ctx.accountId);
+      const { space, fromSettings } = await postmortemSpace(tenant, ctx.accountId);
       return {
         ...base,
         effect: `Creates a page in ${space.name}, titled as a draft.`,
+        warnings: fromSettings
+          ? []
+          : [
+              `No postmortem space is chosen in the Traceline settings, so this uses ${space.name}. You can choose another there.`,
+            ],
         fields: [
           { label: "Space", value: space.name },
           { label: "Incident", value: `${run.issueKey}, started ${dossier.t0.slice(0, 16).replace("T", " ")} UTC` },
