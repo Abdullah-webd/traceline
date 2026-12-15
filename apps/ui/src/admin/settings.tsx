@@ -118,6 +118,15 @@ export function Settings() {
           />
         </Group>
       )}
+      {state.samples && (
+        <div className="own-use">
+          <h2>Using Traceline on your own incidents</h2>
+          <p>
+            The sample above is all you need to try Traceline. The sections below are for when you want it on your
+            team's real incidents: they connect your own code and choose which tickets it investigates.
+          </p>
+        </div>
+      )}
 
       <Group index={0} title="Bitbucket" about="Traceline reads merged code here and opens reverts for review.">
         <Connection

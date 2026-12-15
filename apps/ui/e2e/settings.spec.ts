@@ -131,6 +131,8 @@ test("creates a sample incident in the chosen project", async ({ page, engine })
     }),
   });
   await page.goto("/admin/");
+  await expect(page.getByRole("heading", { name: "Using Traceline on your own incidents" })).toBeVisible();
+  await expect(page.getByText("The sample above is all you need to try Traceline.")).toBeVisible();
   await page.getByRole("radio", { name: /The same email sent many times/ }).check();
   await page.getByLabel("Create the tickets in").selectOption("HELP");
   await page.getByRole("button", { name: "Create the sample incident" }).click();

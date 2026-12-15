@@ -12,6 +12,18 @@
 .group + .group {
   border-top: 1px solid var(--line);
 }
+.own-use {
+  border-top: 1px solid var(--line);
+  padding: 32px 0 0;
+  max-width: 640px;
+}
+.own-use h2 {
+  font: var(--ds-font-heading-small, 653 16px / 20px var(--sans));
+  margin-bottom: 6px;
+}
+.own-use p {
+  color: var(--ds-text-subtle, #505258);
+}
 .group > div {
   min-width: 0;
 }
