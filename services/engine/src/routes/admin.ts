@@ -3,11 +3,13 @@ import { and, count, desc, eq, gt, max } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { ConfluenceClient } from "../atlassian/confluence.ts";
+import { ApiError } from "../atlassian/http.ts";
 import { JiraClient } from "../atlassian/jira.ts";
-import { saveToken } from "../auth/tokens.ts";
+import { saveToken, tokenTimes } from "../auth/tokens.ts";
 import { db, schema } from "../db/client.ts";
 import { spentToday, start } from "../investigation/runs.ts";
 import { UserError } from "../lib/errors.ts";
+import { log } from "../lib/log.ts";
 import { enqueue } from "../queue.ts";
 import { createSample, SAMPLES, samplesOf } from "../sample/sample.ts";
 import { audit, issueUrl, type Tenant } from "../tenants.ts";
@@ -40,8 +42,11 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
     const token = c.get("tokens").user;
     if (!principal || !token) throw new UserError("Open Traceline from the Jira settings.", 403);
     const jira = new JiraClient(c.get("tenant").jiraApiBase, token);
-    if (!(await jira.can("ADMINISTER")))
-      throw new UserError("Only Jira admins can change the Traceline settings.", 403);
+    const allowed = await jira.can("ADMINISTER").catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) log.warn(tokenTimes(token), "Jira refused a user token");
+      throw error;
+    });
+    if (!allowed) throw new UserError("Only Jira admins can change the Traceline settings.", 403);
     // A sample investigation runs later, with this person's permissions.
     await saveToken(installationId, principal, token);
     c.set("jira", jira);

@@ -87,9 +87,11 @@ export function createApp() {
       return c.json(
         {
           error:
-            error.status === 401 || error.status === 403
-              ? `${error.service} refused access.`
-              : `${error.service} did not respond correctly. Try again.`,
+            error.status === 401
+              ? `${error.service} did not accept the Atlassian sign-in Traceline was given. After a password change this clears within a few hours. Try again later.`
+              : error.status === 403
+                ? `${error.service} refused access.`
+                : `${error.service} did not respond correctly. Try again.`,
         },
         502,
       );

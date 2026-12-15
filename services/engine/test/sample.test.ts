@@ -71,6 +71,7 @@ vi.stubGlobal("fetch", async (input: URL | string, init: RequestInit = {}) => {
   const who = String(new Headers(init.headers).get("authorization")).replace("Bearer ", "");
   const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
   const path = url.pathname.replace(/^\/ex\/jira\/[^/]+/, "");
+  if (who === "user-revoked") return ok({ code: 401, message: "Unauthorized" }, 401);
   if (path.endsWith("/mypermissions"))
     return ok({ permissions: { ADMINISTER: { havePermission: who === "user-alice" } } });
   if (path === "/rest/api/3/project/search")
@@ -175,6 +176,12 @@ describe("sample incidents", () => {
     expect(preview.diff).toContain("chargeCard");
     const refused = await call(`/jira/panel/actions/${revert.id}/execute`, { confirmToken: "x" }, "alice", ui);
     expect(refused.status).toBe(409);
+  });
+
+  it("says why when Atlassian no longer accepts a person's sign-in", async () => {
+    const res = await call("/jira/admin/state", {}, "revoked");
+    expect(res.status).toBe(502);
+    expect((await json(Promise.resolve(res))).error).toMatch(/did not accept the Atlassian sign-in.*password change/);
   });
 
   it("refuses an unknown sample or project", async () => {

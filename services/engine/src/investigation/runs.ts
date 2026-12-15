@@ -144,7 +144,9 @@ const explain = (error: unknown): string => {
   if (error instanceof UserError || error instanceof TokenUnavailableError) return error.message;
   if (error instanceof ApiError) {
     if (error.status === 404) return `${error.service} could not find this item, or you do not have access to it.`;
-    if (error.status === 401 || error.status === 403)
+    if (error.status === 401)
+      return `${error.service} did not accept the Atlassian sign-in Traceline was given. After a password change this clears within a few hours. Try again later.`;
+    if (error.status === 403)
       return `${error.service} refused access. Check that Traceline is installed and up to date.`;
     return `${error.service} did not respond correctly. Try again in a few minutes.`;
   }

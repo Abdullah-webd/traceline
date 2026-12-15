@@ -27,6 +27,17 @@ function expiry(token: string): Date {
   return new Date(Date.now() + 110 * 60_000);
 }
 
+/** When a token was issued and when it lapses, for logs: never the token itself. */
+export function tokenTimes(token: string): { issuedAt: string | null; expiresAt: string | null } {
+  try {
+    const { iat, exp } = decodeJwt(token);
+    const at = (s?: number) => (s ? new Date(s * 1000).toISOString() : null);
+    return { issuedAt: at(iat), expiresAt: at(exp) };
+  } catch {
+    return { issuedAt: null, expiresAt: null };
+  }
+}
+
 export async function saveToken(installationId: string, subject: string, token: string | undefined): Promise<void> {
   if (!token) return;
   const row = { installationId, subject, sealed: encrypt(token), expiresAt: expiry(token) };
