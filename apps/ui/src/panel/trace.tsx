@@ -42,12 +42,9 @@ export function Trace({ dossier, evidence }: { dossier: Dossier; evidence: Map<s
                   />
                 )}
                 <time dateTime={stop.at} title={when(stop.at)}>
-                  {new Date(stop.at).toLocaleString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+                  {/* Day and time on their own lines, so "PM" never wraps away from its hour. */}
+                  <span>{new Date(stop.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+                  <span>{new Date(stop.at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
                 </time>
                 <span className="label">
                   <Link href={evidence.get(stop.evidenceId ?? "")?.url ?? null}>{stop.label}</Link>

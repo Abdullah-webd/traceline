@@ -124,8 +124,14 @@
   padding-bottom: 0;
 }
 .trace time {
+  display: grid;
+  align-content: start;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.trace time span {
+  white-space: nowrap;
 }
 .trace .label {
   display: grid;
