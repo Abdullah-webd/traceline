@@ -208,13 +208,25 @@ export class JiraClient {
     }
   }
 
-  /** Keys of the projects where this person can both create and edit tickets. Jira shows an app's issue panel only to people who can edit the ticket. */
-  async editableProjects(): Promise<string[]> {
-    const result = await this.call<{ projects: { key: string }[] }>("/rest/api/3/permissions/project", {
-      method: "POST",
-      json: { permissions: ["CREATE_ISSUES", "EDIT_ISSUES"] },
-    });
-    return result.projects.map((p) => p.key);
+  /**
+   * Keys of the projects where this person can create and edit tickets. Jira shows an app's issue panel only to
+   * people who can edit the ticket, and in a service project that takes being one of its agents.
+   */
+  async editableProjects(projects: { key: string; type: string }[]): Promise<string[]> {
+    const permitted = async (permissions: string[]) =>
+      (
+        await this.call<{ projects: { key: string }[] }>("/rest/api/3/permissions/project", {
+          method: "POST",
+          json: { permissions },
+        })
+      ).projects.map((p) => p.key);
+    const [edit, agent] = await Promise.all([
+      permitted(["CREATE_ISSUES", "EDIT_ISSUES"]),
+      permitted(["SERVICEDESK_AGENT"]),
+    ]);
+    return projects
+      .filter((p) => edit.includes(p.key) && (p.type !== "service_desk" || agent.includes(p.key)))
+      .map((p) => p.key);
   }
 
   async projects(): Promise<{ key: string; name: string; type: string }[]> {

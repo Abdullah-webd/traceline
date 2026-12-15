@@ -82,8 +82,11 @@ vi.stubGlobal("fetch", async (input: URL | string, init: RequestInit = {}) => {
         { key: "OPS", name: "Shop Operations", projectTypeKey: "service_desk" },
       ],
     });
-  if (path === "/rest/api/3/permissions/project" && init.method === "POST")
-    return ok({ projects: [{ id: "1", key: "OPS" }] });
+  // Like a new site: the starter service space lets the admin edit in general, but only its agents work its tickets.
+  if (path === "/rest/api/3/permissions/project" && init.method === "POST") {
+    const agents = JSON.parse(String(init.body)).permissions.includes("SERVICEDESK_AGENT");
+    return ok({ projects: agents ? [{ key: "OPS" }] : [{ key: "DEMO" }, { key: "OPS" }] });
+  }
   if (path === "/rest/api/3/priority") return ok([{ name: "High" }]);
   if (path.endsWith("/createmeta/OPS/issuetypes"))
     return ok({

@@ -56,9 +56,8 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
   .post("/state", async (c) => {
     const tenant = c.get("tenant");
     const token = c.get("tokens").user as string;
-    const [projects, editable, priorities, spaces, bitbucket, spent, activity, recentSamples] = await Promise.all([
+    const [projects, priorities, spaces, bitbucket, spent, activity, recentSamples] = await Promise.all([
       c.get("jira").projects(),
-      c.get("jira").editableProjects(),
       c
         .get("jira")
         .call<{ name: string }[]>("/rest/api/3/priority")
@@ -76,6 +75,7 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
         .limit(15),
       samplesOf(tenant),
     ]);
+    const editable = await c.get("jira").editableProjects(projects);
     return c.json({
       config: tenant.config,
       projects,
@@ -129,7 +129,8 @@ export const admin = new Hono<AppEnv & { Variables: { jira: JiraClient; accountI
     const input = z.object({ projectKey: z.string().max(40), sample: z.string().max(40) }).parse(await c.req.json());
     const tenant = c.get("tenant");
     const accountId = c.get("accountId");
-    if (!(await c.get("jira").editableProjects()).includes(input.projectKey))
+    const jira = c.get("jira");
+    if (!(await jira.editableProjects(await jira.projects())).includes(input.projectKey))
       throw new UserError(
         `You cannot edit tickets in ${input.projectKey}, so Jira would hide the Traceline panel there. Choose a project you work in.`,
         403,
