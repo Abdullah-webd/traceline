@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { startActiveObservation, updateActiveObservation } from "@langfuse/tracing";
 import type { InvestigationView, ProgressStep } from "@traceline/contracts";
 import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
@@ -60,6 +61,8 @@ export async function start(input: {
       .returning();
     if (!row) continue;
     await enqueue("investigate", { investigationId: row.id });
+    // From the panel it is already open; anywhere else, open it so people find the work on the ticket.
+    if (input.trigger !== "panel") await openPanel(tenant, issue.key);
     await audit(
       tenant,
       "investigation.started",
@@ -251,6 +254,26 @@ async function step(id: string, stage: string, message: string): Promise<void> {
     .set({ progress: sql`${i.progress} || ${JSON.stringify([entry])}::jsonb` })
     .where(and(eq(i.id, id), eq(i.status, "running")));
   await announce(id);
+}
+
+/**
+ * Jira keeps an issue panel open on a ticket through an issue property named after the panel module.
+ * Setting it shows the Traceline panel on the ticket without anyone finding it behind "View app actions".
+ * A ticket that already has it keeps it, so a panel someone closed or collapsed stays that way.
+ */
+export async function openPanel(tenant: Tenant, issueKey: string): Promise<void> {
+  const app = env().FORGE_JIRA_APP_ID.split("/").pop();
+  if (!tenant.forgeEnvironmentId || !app) return;
+  const property = `ari:cloud:ecosystem::extension/${app}/${tenant.forgeEnvironmentId}/static/traceline-panel`;
+  try {
+    const jira = await jiraAs(tenant, null);
+    if ((await jira.property(issueKey, property)) !== null) return;
+    await jira.setProperty(issueKey, property, [
+      { added: Date.now(), id: randomBytes(4).toString("hex"), collapsed: false },
+    ]);
+  } catch (error) {
+    log.warn({ issueKey, err: error instanceof Error ? error.message : String(error) }, "could not open the panel");
+  }
 }
 
 /** Put the result on the ticket as the app. The dossier is already saved, so a failure here only costs the comment. */

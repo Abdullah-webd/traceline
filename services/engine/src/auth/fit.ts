@@ -18,6 +18,8 @@ export interface ForgeContext {
   moduleKey: string | null;
   /** Issue the calling UI module is rendered on; comes from the signed token, never the body. */
   issue: { id: string; key: string } | null;
+  /** The Forge environment (production, staging, development) the call came from, as a bare id. */
+  environmentId: string | null;
 }
 
 interface FitClaims extends JWTPayload {
@@ -25,6 +27,7 @@ interface FitClaims extends JWTPayload {
     installationId?: string;
     apiBaseUrl?: string;
     module?: { key?: string };
+    environment?: { id?: string; type?: string };
     installation?: {
       id?: string;
       contexts?: { name?: string; apiBaseUrl?: string; cloudId?: string; workspaceId?: string }[];
@@ -95,5 +98,6 @@ export async function verifyFit(authorization: string | undefined, app: ForgeApp
     principal: claims.principal ?? null,
     moduleKey: claims.app?.module?.key ?? null,
     issue: issue?.id && issue.key ? { id: String(issue.id), key: issue.key } : null,
+    environmentId: claims.app?.environment?.id?.split("/").pop() || null,
   };
 }

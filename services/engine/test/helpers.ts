@@ -11,6 +11,7 @@ export async function useLocalKeys() {
 }
 
 export const CLOUD = "cloud-1";
+export const ENVIRONMENT = "22222222-2222-4222-8222-222222222222";
 export function invocation(
   app: "jira" | "bitbucket" = "jira",
   over: {
@@ -36,6 +37,7 @@ export function invocation(
       installation: { id: `install-${over.product ?? app}-${cloudId}`, contexts },
       apiBaseUrl: contexts[0]?.apiBaseUrl,
       module: { key: "m" },
+      environment: { id: `ari:cloud:ecosystem::environment/${ENVIRONMENT}`, type: "PRODUCTION" },
     },
     context: {
       ...(app === "jira" ? { cloudId, siteUrl: "https://example.atlassian.net" } : { workspaceId: "{ws-1}" }),

@@ -37,6 +37,8 @@ export const tenant = pgTable(
     confluenceApiBase: text("confluence_api_base"),
     confluenceInstallationId: text("confluence_installation_id"),
     siteUrl: text("site_url"),
+    /** Forge environment of the Jira app; Jira names the issue panel's open state after it. */
+    forgeEnvironmentId: text("forge_environment_id"),
     agentAccountId: text("agent_account_id"),
     installerAccountId: text("installer_account_id"),
     bbWorkspaceId: text("bb_workspace_id"),

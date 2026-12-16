@@ -4,7 +4,8 @@ import { closeDb, db, schema } from "../src/db/client.ts";
 import type { Ports } from "../src/investigation/ports.ts";
 import * as runs from "../src/investigation/runs.ts";
 import { sampleChanges } from "../src/sample/sample.ts";
-import { freshDb, invocation, useLocalKeys } from "./helpers.ts";
+import type { Tenant } from "../src/tenants.ts";
+import { ENVIRONMENT, freshDb, invocation, useLocalKeys } from "./helpers.ts";
 
 const queued = vi.hoisted(() => [] as { name: string; data: Record<string, unknown> }[]);
 vi.mock("../src/queue.ts", () => ({
@@ -65,7 +66,10 @@ vi.mock("../src/investigation/investigate.ts", () => ({
 }));
 
 /** A tiny Jira with one project, where alice is an admin and bob is not. */
-const jira = { created: [] as { key: string; fields: Record<string, unknown> }[] };
+const jira = {
+  created: [] as { key: string; fields: Record<string, unknown> }[],
+  properties: new Map<string, unknown>(),
+};
 vi.stubGlobal("fetch", async (input: URL | string, init: RequestInit = {}) => {
   const url = new URL(input);
   const who = String(new Headers(init.headers).get("authorization")).replace("Bearer ", "");
@@ -113,7 +117,14 @@ vi.stubGlobal("fetch", async (input: URL | string, init: RequestInit = {}) => {
     });
   }
   if (path.endsWith("/comment")) return init.method === "POST" ? ok({ id: "1" }, 201) : ok({ comments: [] });
-  if (path.includes("/properties/")) return ok({});
+  if (path.includes("/properties/")) {
+    const key = decodeURIComponent(path);
+    if (init.method === "PUT") {
+      jira.properties.set(key, JSON.parse(String(init.body)));
+      return ok({}, 201);
+    }
+    return jira.properties.has(key) ? ok({ key, value: jira.properties.get(key) }) : ok({}, 404);
+  }
   return ok({ message: `unexpected ${path}` }, 404);
 });
 
@@ -147,6 +158,7 @@ beforeEach(async () => {
   await db().delete(schema.tenant);
   queued.length = 0;
   jira.created = [];
+  jira.properties.clear();
   seen.ports = null;
 });
 
@@ -187,6 +199,21 @@ describe("sample incidents", () => {
     expect(preview.diff).toContain("chargeCard");
     const refused = await call(`/jira/panel/actions/${revert.id}/execute`, { confirmToken: "x" }, "alice", ui);
     expect(refused.status).toBe(409);
+  });
+
+  it("opens the Traceline panel on the incident, so nobody has to find it behind View app actions", async () => {
+    const panel = `/rest/api/3/issue/OPS-3/properties/ari:cloud:ecosystem::extension/${process.env.FORGE_JIRA_APP_ID}/${ENVIRONMENT}/static/traceline-panel`;
+    await call("/jira/admin/sample", { projectKey: "OPS", sample: "token-expired" });
+    const [entry] = jira.properties.get(panel) as { id: string; added: number; collapsed: boolean }[];
+    expect(entry).toMatchObject({ collapsed: false, id: expect.stringMatching(/^[0-9a-f]{8}$/) });
+    expect(jira.properties.has(panel.replace("OPS-3", "OPS-1"))).toBe(false);
+
+    // Someone collapsed it; a later investigation leaves their choice alone.
+    jira.properties.set(panel, [{ ...entry, collapsed: true }]);
+    await runQueued();
+    const tenant = (await db().select().from(schema.tenant))[0] as Tenant;
+    await runs.openPanel(tenant, "OPS-3");
+    expect(jira.properties.get(panel)).toEqual([{ ...entry, collapsed: true }]);
   });
 
   it("says why when Atlassian no longer accepts a person's sign-in", async () => {

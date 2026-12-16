@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "forge_environment_id" text;

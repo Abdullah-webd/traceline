@@ -44,7 +44,14 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
     return hydrate(row as Tenant);
   }
 
-  if (found && found.installationId === ctx.installationId && found.jiraApiBase === ctx.jiraApiBase && found.siteUrl)
+  const forgeEnvironmentId = ctx.environmentId ?? found?.forgeEnvironmentId ?? null;
+  if (
+    found &&
+    found.installationId === ctx.installationId &&
+    found.jiraApiBase === ctx.jiraApiBase &&
+    found.siteUrl &&
+    found.forgeEnvironmentId === forgeEnvironmentId
+  )
     return hydrate(found);
   let siteUrl = ctx.siteUrl ?? found?.siteUrl ?? null;
   const token = tokens.system ?? tokens.user;
@@ -61,6 +68,7 @@ export async function ensureTenant(ctx: ForgeContext, tokens: ForgeTokens): Prom
     jiraApiBase: ctx.jiraApiBase,
     confluenceApiBase: ctx.confluenceApiBase,
     siteUrl,
+    forgeEnvironmentId,
   };
   const [row] = await db()
     .insert(t)

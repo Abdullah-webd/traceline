@@ -153,6 +153,19 @@ export class JiraClient {
     });
   }
 
+  /** An issue property's value, or null when the ticket does not have it. */
+  async property<T>(key: string, property: string): Promise<T | null> {
+    try {
+      const result = await this.call<{ value: T }>(
+        `/rest/api/3/issue/${encodeURIComponent(key)}/properties/${encodeURIComponent(property)}`,
+      );
+      return result.value ?? null;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
   async setProperty(key: string, property: string, value: unknown): Promise<void> {
     await this.call(`/rest/api/3/issue/${encodeURIComponent(key)}/properties/${encodeURIComponent(property)}`, {
       method: "PUT",
